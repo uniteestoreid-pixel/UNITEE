@@ -11,6 +11,13 @@ const membershipReads = [];
 let startNewCalls = 0;
 let currentUserId = 'user-a';
 let authListener;
+const mockSizeRows = Array.from({ length: 1105 }, (_, index) => ({
+  spk_id: 'spk-shared-1',
+  category: `test-category-${Math.floor(index / 10)}`,
+  size_label: `test-size-${index}`,
+  quantity: index % 3 === 0 ? 2 : 0
+}));
+const sizeRangeCalls = [];
 let members = {
   'user-a': [{ workspace_id: 'workspace-a', role: 'admin', status: 'active', workspaces: { id: 'workspace-a', name: 'UNITEE' } }],
   'user-b': []
@@ -59,7 +66,12 @@ class Query {
   eq(column, value) { this.filters.push(['eq', column, value]); return this; }
   is(column, value) { this.filters.push(['is', column, value]); return this; }
   order() { return this; }
-  range() { return this; }
+  range(from, to) {
+    this.rangeFrom = from;
+    this.rangeTo = to;
+    if (this.table === 'spk_sizes') sizeRangeCalls.push([from, to]);
+    return this;
+  }
   in(column, value) { this.filters.push(['in', column, value]); return this; }
   then(resolve, reject) { return Promise.resolve().then(() => resolve({ data: this.result(), error: null }), reject); }
   result() {
@@ -86,7 +98,14 @@ class Query {
         updated_at: '2026-10-31T00:00:00Z', deleted_at: null
       }] : [];
     }
-    if (this.table === 'company_logos' || this.table === 'spk_sizes' || this.table === 'spk_approvals' || this.table === 'spk_design_files') return [];
+    if (this.table === 'spk_sizes') {
+      const idFilter = this.filters.find(item => item[0] === 'in' && item[1] === 'spk_id');
+      const rows = mockSizeRows.filter(row => !idFilter || idFilter[2].includes(row.spk_id));
+      const from = Number.isInteger(this.rangeFrom) ? this.rangeFrom : 0;
+      const to = Number.isInteger(this.rangeTo) ? this.rangeTo : from + 999;
+      return rows.slice(from, to + 1);
+    }
+    if (this.table === 'company_logos' || this.table === 'spk_approvals' || this.table === 'spk_design_files') return [];
     return [];
   }
 }
@@ -135,7 +154,12 @@ async function waitFor(predicate, message) {
 (async () => {
   vm.runInNewContext(source, context, { filename: 'cloud.js' });
   await waitFor(() => window.SpkCloud?.getWorkspaceId() === 'workspace-a', 'Initial session did not load its workspace');
-  assert.equal(JSON.parse(storage.get('spk_generator_data_v3')).length, 1, 'Initial member should see the workspace SPK');
+  const initiallyLoadedRecords = JSON.parse(storage.get('spk_generator_data_v3'));
+  assert.equal(initiallyLoadedRecords.length, 1, 'Initial member should see the workspace SPK');
+  assert.equal(initiallyLoadedRecords[0].sizes.length, 1105,
+    'Workspace loading must retrieve every size row even when the result exceeds the API page limit');
+  assert.deepEqual(sizeRangeCalls.slice(0, 3), [[0, 499], [500, 999], [1000, 1499]],
+    'SPK size rows must be fetched in stable 500-row pages');
   assert.equal(element('cloudPanel').classList.contains('hidden'), true,
     'The workspace account panel should collapse after the SPK workspace loads');
   assert.equal(element('accountMenuBtn').classList.contains('hidden'), false,

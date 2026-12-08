@@ -218,16 +218,33 @@
     let sizeRows = [], approvalRows = [], designRows = [];
     for (let offset = 0; offset < recordIds.length; offset += 100) {
       const batch = recordIds.slice(offset, offset + 100);
-      const [sizeResult, approvalResult, designResult] = await Promise.all([
-        client.from("spk_sizes").select("spk_id,category,size_label,quantity").in("spk_id", batch),
+      // A workspace can contain more than 1,000 size rows. PostgREST may cap a
+      // single response, so page this child table instead of silently losing older SPK sizes.
+      const batchSizeRows = [];
+      for (let sizeOffset = 0; ; sizeOffset += 500) {
+        const { data: sizePage, error: sizeError } = await client.from("spk_sizes")
+          .select("spk_id,category,size_label,quantity")
+          .in("spk_id", batch)
+          .order("spk_id", { ascending: true })
+          .order("category", { ascending: true })
+          .order("size_label", { ascending: true })
+          .range(sizeOffset, sizeOffset + 499);
+        if (sizeError) throw sizeError;
+        if (!isCurrentLoad()) return;
+        batchSizeRows.push(...(sizePage || []));
+        if (!sizePage || sizePage.length < 500) break;
+      }
+
+      const [approvalResult, designResult] = await Promise.all([
         client.from("spk_approvals").select("spk_id,approval_type,approver_name").in("spk_id", batch),
         client.from("spk_design_files").select("spk_id,file_size,mime_type,file_name,storage_path").in("spk_id", batch)
       ]);
-      if (sizeResult.error) throw sizeResult.error;
       if (approvalResult.error) throw approvalResult.error;
       if (designResult.error) throw designResult.error;
       if (!isCurrentLoad()) return;
-      sizeRows.push(...(sizeResult.data || [])); approvalRows.push(...(approvalResult.data || [])); designRows.push(...(designResult.data || []));
+      sizeRows.push(...batchSizeRows);
+      approvalRows.push(...(approvalResult.data || []));
+      designRows.push(...(designResult.data || []));
     }
     const mappedRecords = await Promise.all((rawRecords || []).map(async row => {
       const [designImage, logoDataUrl] = await Promise.all([
