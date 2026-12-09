@@ -69,6 +69,21 @@ assert.ok(configIndex >= 0 && configIndex < cloudIndex && cloudIndex < accessori
   'Client scripts must load in config.js -> cloud.js -> accessories.js -> script.js order');
 assert.match(html, /src="cloud\.js\?v=20261209-spk-advisory-lock-v3"/,
   'Advisory-lock fix must use a fresh cloud.js cache version');
+assert.match(cloud, /async function exportFullWorkspaceBackup\(records, logos\)/,
+  'Full workspace JSON backup must export database tables and Storage files');
+assert.match(cloud, /readPaged\("spk_records", \[\["workspace_id", context\.workspaceId\]\]/,
+  'Backup must query all SPK records, including soft-deleted rows');
+assert.match(cloud, /storage\.from\(BUCKET\)\.list\(folder/,
+  'Backup must recursively list the workspace Storage prefix');
+assert.match(cloud, /storage\.from\(BUCKET\)\.download\(file\.path\)/,
+  'Backup must embed the binary Storage objects in the JSON export');
+assert.match(cloud, /accessory_spk_records: accessoryRows/,
+  'Backup must include accessory SPK records');
+assert.match(cloud, /delivery_note_records: deliveryRows/,
+  'Backup must include delivery note records');
+assert.match(script, /exportFullWorkspaceBackup\(records, getLogos\(\)\)/,
+  'Backup button must call the full-workspace export');
+
 assert.match(cloud, /async function withWorkspaceSaveLock\(context, recordId, operation\)/,
   'SPK cloud saves must be serialized across tabs per record');
 assert.match(cloud, /const lockManager = typeof navigator !== "undefined" \? navigator\.locks : null;/,
