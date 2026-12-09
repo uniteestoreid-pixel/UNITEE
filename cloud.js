@@ -14,6 +14,7 @@
   let workspaceName = "";
   let currentRole = "member";
   let memberships = [];
+  let membershipLoadState = "idle";
   let initialized = false;
   let switchingWorkspace = false;
   let recoveryMode = false;
@@ -63,8 +64,10 @@
     const cloudActive = isActive();
     $("#authForm")?.classList.toggle("hidden", loggedIn);
     $("#accountControls")?.classList.toggle("hidden", !loggedIn);
-    $("#workspaceSetup")?.classList.toggle("hidden", !loggedIn || memberships.length > 0);
-    $("#workspaceControls")?.classList.toggle("hidden", !loggedIn || memberships.length === 0);
+    const membershipsLoaded = membershipLoadState === "loaded";
+    $("#workspaceSetup")?.classList.toggle("hidden", !loggedIn || !membershipsLoaded || memberships.length > 0);
+    $("#workspaceControls")?.classList.toggle("hidden", !loggedIn || !membershipsLoaded || memberships.length === 0);
+    $("#workspaceRetryPanel")?.classList.toggle("hidden", !loggedIn || membershipLoadState !== "error");
     $("#cloudPanel")?.classList.toggle("hidden", cloudActive && !accountPanelOpen);
     const accountMenu = $("#accountMenuBtn");
     if (accountMenu) {
@@ -384,6 +387,9 @@
     const raw = String(error?.message || error || "Operasi gagal.");
     if (/SPK_CONFLICT|40001/i.test(raw)) return "Konflik edit: SPK ini berubah di sesi lain. Muat ulang arsip sebelum menyimpan lagi.";
     if (/duplicate key|unique constraint/i.test(raw)) return "Nomor SPK atau identitas data sudah digunakan. Buat nomor SPK baru lalu coba lagi.";
+    if (/PGRST003|Timed out acquiring connection from connection pool|Gateway Timeout|HTTP 504/i.test(raw)) {
+      return "Supabase sedang kehabisan koneksi API (504/PGRST003). Workspace lama tidak terhapus. Jangan buat workspace baru; klik “Coba muat ulang workspace” setelah koneksi pulih.";
+    }
     if (/JWT|token|session/i.test(raw)) return "Sesi login berakhir. Login kembali untuk melanjutkan.";
     return raw.slice(0, 240);
   }
@@ -430,10 +436,23 @@
     if (!session?.user?.id) return;
     const userId = session.user.id;
     const requestEpoch = sessionEpoch;
-    const { data, error } = await client.from("workspace_members").select("workspace_id,role,status,created_at,workspaces(id,name)").eq("user_id", session.user.id).eq("status", "active").order("created_at");
-    if (error) throw error;
+    membershipLoadState = "loading";
+    showAccountUI();
+    let data;
+    try {
+      const result = await client.from("workspace_members").select("workspace_id,role,status,created_at,workspaces(id,name)").eq("user_id", userId).eq("status", "active").order("created_at");
+      if (result.error) throw result.error;
+      data = result.data;
+    } catch (error) {
+      if (requestEpoch === sessionEpoch && userId === session?.user?.id) {
+        membershipLoadState = "error";
+        showAccountUI();
+      }
+      throw error;
+    }
     if (requestEpoch !== sessionEpoch || userId !== session?.user?.id) return;
     memberships = data || [];
+    membershipLoadState = "loaded";
     const select = $("#workspaceSelect");
     if (select) {
       select.replaceChildren();
@@ -477,12 +496,13 @@
       activationGeneration++;
       workspaceLoadGeneration++;
       activeUserId = nextUserId;
-      workspaceId = null; memberships = []; currentRole = "member"; workspaceName = "";
+      workspaceId = null; memberships = []; membershipLoadState = "idle"; currentRole = "member"; workspaceName = "";
       clearActiveCache(nextUserId ? "cloud" : "local");
     }
     session = nextSession;
     showAccountUI();
     if (!session) {
+      membershipLoadState = "idle";
       document.body.classList.remove("cloud-active");
       restoreLocalSnapshot();
       window.SpkApp?.startNew?.(false, { preserveDraft: true });
@@ -548,6 +568,17 @@
       } catch (error) { status(errorMessage(error), true); }
     });
     $("#workspaceSelect")?.addEventListener("change", async event => activateWorkspace(event.target.value));
+    $("#retryMembershipBtn")?.addEventListener("click", async () => {
+      const button = $("#retryMembershipBtn");
+      if (button) button.disabled = true;
+      try {
+        await loadMemberships({ keepCurrent: true });
+      } catch (error) {
+        status(errorMessage(error), true);
+      } finally {
+        if (button) button.disabled = false;
+      }
+    });
     $("#refreshWorkspaceBtn")?.addEventListener("click", async () => {
       const button = $("#refreshWorkspaceBtn");
       if (button) button.disabled = true;
@@ -687,7 +718,7 @@
           captureLocalSnapshot();
           void window.SpkApp?.preserveCurrentDraft?.().catch(error => console.warn("Could not preserve draft before account switch", error));
           session = null;
-          workspaceId = null; memberships = []; currentRole = "member"; workspaceName = "";
+          workspaceId = null; memberships = []; membershipLoadState = "idle"; currentRole = "member"; workspaceName = "";
           accountPanelOpen = true;
           document.body.classList.remove("cloud-active");
           showAccountUI();
