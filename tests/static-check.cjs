@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql']) {
+for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql']) {
   assert.ok(fs.existsSync(path.join(root, file)), 'Missing required file: ' + file);
 }
 
@@ -19,11 +19,19 @@ const accessoryMigration = read('supabase/migrations/20261031111600_add_accessor
 const deliveryMigration = read('supabase/migrations/20261111034000_add_delivery_note_module.sql');
 const deliveryLogoMigration = read('supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql');
 const saveLockMigration = read('supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql');
+const guardedSaveMigration = read('supabase/migrations/20261209030104_guard_spk_save_concurrency.sql');
 const config = read('config.js');
 const build = read('build-config.cjs');
 const migration = read('supabase/migrations/20261028074039_initial_spk_generator_schema.sql');
 assert.match(saveLockMigration, /ALTER FUNCTION public\.save_spk\(jsonb\) SET lock_timeout = '5s'/,
   'SPK save RPC must fail fast rather than hold PostgREST connections in a row-lock queue');
+assert.match(guardedSaveMigration, /CREATE OR REPLACE FUNCTION public\.save_spk_guarded\(p_payload jsonb\)/i,
+  'New SPK saves must use the guarded database RPC');
+assert.match(guardedSaveMigration, /pg_try_advisory_xact_lock\([\s\S]*hashtextextended\(v_workspace_id::text \|\| ':' \|\| v_id, 0\)/i,
+  'Database must acquire a non-blocking advisory lock for each workspace/SPK pair');
+assert.match(guardedSaveMigration, /RETURN public\.save_spk\(p_payload\)/i,
+  'Guarded save must retain the existing validated SPK save transaction');
+
 const pkg = JSON.parse(read('package.json'));
 
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
@@ -50,16 +58,16 @@ const accessoriesIndex = html.indexOf('src="accessories.js"');
 const scriptIndex = html.indexOf('src="script.js"');
 assert.ok(configIndex >= 0 && configIndex < cloudIndex && cloudIndex < accessoriesIndex && accessoriesIndex < scriptIndex,
   'Client scripts must load in config.js -> cloud.js -> accessories.js -> script.js order');
-assert.match(html, /src="cloud\.js\?v=20261209-spk-save-lock-v2"/,
-  'Concurrent-save fix must use a fresh cloud.js cache version');
-assert.match(cloud, /async function withWorkspaceSaveLock\(context, operation\)/,
-  'SPK cloud saves must be serialized across tabs');
+assert.match(html, /src="cloud\.js\?v=20261209-spk-advisory-lock-v3"/,
+  'Advisory-lock fix must use a fresh cloud.js cache version');
+assert.match(cloud, /async function withWorkspaceSaveLock\(context, recordId, operation\)/,
+  'SPK cloud saves must be serialized across tabs per record');
 assert.match(cloud, /const lockManager = typeof navigator !== "undefined" \? navigator\.locks : null;/,
   'SPK save serialization must use the browser Web Locks API when available');
-assert.match(cloud, /lockManager\.request\([\s\S]*unitee-spk-save:/,
-  'SPK save serialization must use an origin-wide workspace lock');
-assert.match(cloud, /withWorkspaceSaveLock\(\s*context,\s*\(\) => context\.client\.rpc\("save_spk"/s,
-  'The save_spk RPC must run inside the workspace save lock');
+assert.match(cloud, /lockManager\.request\([\s\S]*unitee-spk-save:\$\{context\.workspaceId\}:\$\{recordId\}/,
+  'SPK save serialization must use a per-record workspace lock');
+assert.match(cloud, /withWorkspaceSaveLock\(\s*context,\s*recordId,\s*\(\) => context\.client\.rpc\("save_spk_guarded"/s,
+  'The guarded save RPC must run inside the workspace save lock');
 assert.match(cloud, /55P03\|lock timeout\|canceling statement due to lock timeout/,
   'Database lock timeouts must produce a safe, user-readable message');
 assert.match(css, /@media\s+print/i, 'Print CSS is missing');
