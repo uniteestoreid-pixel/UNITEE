@@ -740,7 +740,14 @@
       readPaged("spk_records", [["workspace_id", context.workspaceId]], "id"),
       readPaged("accessory_spk_records", [["workspace_id", context.workspaceId]], "id"),
       readPaged("delivery_note_records", [["workspace_id", context.workspaceId]], "id"),
-      readPaged("spk_number_counters", [["workspace_id", context.workspaceId]], "counter_date")
+      (async () => {
+        const { data, error } = await context.client.rpc("export_workspace_spk_counters", {
+          p_workspace_id: context.workspaceId
+        });
+        if (error) throw new Error(`Gagal mengekspor counter nomor SPK: ${error.message || error}`);
+        assertWorkspaceContext(context);
+        return data || [];
+      })()
     ]);
     const spkIds = spkRows.map(row => row.id);
     const [sizeRows, approvalRows, designRows] = await Promise.all([
