@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql', 'supabase/migrations/20261209030515_enforce_advisory_lock_in_legacy_spk_saves.sql']) {
+for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql', 'supabase/migrations/20261209030515_enforce_advisory_lock_in_legacy_spk_saves.sql', 'supabase/migrations/20261209030900_export_workspace_spk_counters.sql']) {
   assert.ok(fs.existsSync(path.join(root, file)), 'Missing required file: ' + file);
 }
 
@@ -73,6 +73,9 @@ assert.match(cloud, /async function exportFullWorkspaceBackup\(records, logos\)/
   'Full workspace JSON backup must export database tables and Storage files');
 assert.match(cloud, /readPaged\("spk_records", \[\["workspace_id", context\.workspaceId\]\]/,
   'Backup must query all SPK records, including soft-deleted rows');
+assert.match(cloud, /rpc\("export_workspace_spk_counters"/,
+  'Backup must use a workspace-scoped RPC for protected SPK counters');
+
 assert.match(cloud, /storage\.from\(BUCKET\)\.list\(folder/,
   'Backup must recursively list the workspace Storage prefix');
 assert.match(cloud, /storage\.from\(BUCKET\)\.download\(file\.path\)/,
