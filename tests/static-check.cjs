@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql']) {
+for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql', '${migrationPath}']) {
   assert.ok(fs.existsSync(path.join(root, file)), 'Missing required file: ' + file);
 }
 
@@ -20,6 +20,7 @@ const deliveryMigration = read('supabase/migrations/20261111034000_add_delivery_
 const deliveryLogoMigration = read('supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql');
 const saveLockMigration = read('supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql');
 const guardedSaveMigration = read('supabase/migrations/20261209030104_guard_spk_save_concurrency.sql');
+const legacyGuardMigration = read('supabase/migrations/20261209030515_enforce_advisory_lock_in_legacy_spk_saves.sql');
 const config = read('config.js');
 const build = read('build-config.cjs');
 const migration = read('supabase/migrations/20261028074039_initial_spk_generator_schema.sql');
@@ -31,6 +32,14 @@ assert.match(guardedSaveMigration, /pg_try_advisory_xact_lock\([\s\S]*hashtextex
   'Database must acquire a non-blocking advisory lock for each workspace/SPK pair');
 assert.match(guardedSaveMigration, /RETURN public\.save_spk\(p_payload\)/i,
   'Guarded save must retain the existing validated SPK save transaction');
+
+assert.match(legacyGuardMigration, /CREATE OR REPLACE FUNCTION public\.save_spk\(p_payload jsonb\)/i,
+  'The legacy save_spk RPC must be guarded for already-open clients');
+assert.match(legacyGuardMigration, /pg_try_advisory_xact_lock\([\s\S]*hashtextextended\(v_workspace_id::text \|\| ':' \|\| v_id, 0\)/i,
+  'The original save RPC must reject concurrent edits to the same workspace/SPK pair without waiting');
+assert.match(legacyGuardMigration, /CREATE OR REPLACE FUNCTION public\.save_spk_guarded\(p_payload jsonb\)[\s\S]*RETURN public\.save_spk\(p_payload\)/i,
+  'The guarded client RPC must delegate to the legacy save function so both paths share one lock');
+
 
 const pkg = JSON.parse(read('package.json'));
 
