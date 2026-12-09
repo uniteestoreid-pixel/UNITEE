@@ -47,6 +47,8 @@ const accessoriesIndex = html.indexOf('src="accessories.js"');
 const scriptIndex = html.indexOf('src="script.js"');
 assert.ok(configIndex >= 0 && configIndex < cloudIndex && cloudIndex < accessoriesIndex && accessoriesIndex < scriptIndex,
   'Client scripts must load in config.js -> cloud.js -> accessories.js -> script.js order');
+assert.match(html, /src="cloud\.js\?v=20261209-workspace-retry-v1"/,
+  'Workspace retry fix must use a fresh cloud.js cache version');
 assert.match(css, /@media\s+print/i, 'Print CSS is missing');
 assert.ok(css.includes('.app-header, .page-nav, .cloud-panel, .editor, .preview-toolbar, .toast, .mode-notice { display: none !important; }'),
   'Print output must hide module navigation and account chrome before rendering the SPK');
