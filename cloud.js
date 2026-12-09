@@ -298,6 +298,21 @@
     return data;
   }
 
+  async function withWorkspaceSaveLock(context, operation) {
+    // Serialize cloud saves across tabs on the same browser origin/workspace.
+    // Web Locks is available in secure contexts (GitHub Pages); fallback is safe for older browsers.
+    const lockManager = typeof navigator !== "undefined" ? navigator.locks : null;
+    if (!lockManager || typeof lockManager.request !== "function") return operation();
+    return lockManager.request(
+      `unitee-spk-save:${context.workspaceId}`,
+      { mode: "exclusive" },
+      async () => {
+        assertWorkspaceContext(context);
+        return operation();
+      }
+    );
+  }
+
   async function saveRecord(data, expectedContext = {}) {
     if (!isActive()) throw new Error("Login dan pilih workspace sebelum menyimpan ke server.");
     const context = captureWorkspaceContext(expectedContext);
@@ -336,7 +351,10 @@
       sizes, approvals
     };
     assertWorkspaceContext(context);
-    const { data: serverRow, error } = await context.client.rpc("save_spk", { p_payload: payload });
+    const { data: serverRow, error } = await withWorkspaceSaveLock(
+      context,
+      () => context.client.rpc("save_spk", { p_payload: payload })
+    );
     if (error) throw error;
     assertWorkspaceContext(context);
     let designUrl = "";
@@ -387,6 +405,9 @@
     const raw = String(error?.message || error || "Operasi gagal.");
     if (/SPK_CONFLICT|40001/i.test(raw)) return "Konflik edit: SPK ini berubah di sesi lain. Muat ulang arsip sebelum menyimpan lagi.";
     if (/duplicate key|unique constraint/i.test(raw)) return "Nomor SPK atau identitas data sudah digunakan. Buat nomor SPK baru lalu coba lagi.";
+    if (/55P03|lock timeout|canceling statement due to lock timeout/i.test(raw)) {
+      return "SPK sedang diproses dari tab lain. Draft tetap tersimpan di browser; tunggu proses sebelumnya selesai lalu simpan lagi.";
+    }
     if (/PGRST003|Timed out acquiring connection from connection pool|Gateway Timeout|HTTP 504/i.test(raw)) {
       return "Supabase sedang kehabisan koneksi API (504/PGRST003). Workspace lama tidak terhapus. Jangan buat workspace baru; klik “Coba muat ulang workspace” setelah koneksi pulih.";
     }
