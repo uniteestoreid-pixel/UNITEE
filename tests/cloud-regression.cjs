@@ -166,6 +166,8 @@ async function waitFor(predicate, message) {
 }
 
 (async () => {
+  // Mirror the initial hidden classes present in index.html before cloud.js updates the UI.
+  ['workspaceRetryPanel', 'workspaceSetup', 'workspaceControls'].forEach(id => element(id).classList.add('hidden'));
   vm.runInNewContext(source, context, { filename: 'cloud.js' });
   await waitFor(() => !element('workspaceRetryPanel').classList.contains('hidden'),
     'A failed membership request must show the retry panel rather than the create-workspace form');
