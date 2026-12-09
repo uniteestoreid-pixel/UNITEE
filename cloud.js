@@ -298,13 +298,13 @@
     return data;
   }
 
-  async function withWorkspaceSaveLock(context, operation) {
-    // Serialize cloud saves across tabs on the same browser origin/workspace.
-    // Web Locks is available in secure contexts (GitHub Pages); fallback is safe for older browsers.
+  async function withWorkspaceSaveLock(context, recordId, operation) {
+    // Serialize edits to one SPK across tabs in the same browser.
+    // The database advisory lock also covers different browsers/devices and older clients.
     const lockManager = typeof navigator !== "undefined" ? navigator.locks : null;
     if (!lockManager || typeof lockManager.request !== "function") return operation();
     return lockManager.request(
-      `unitee-spk-save:${context.workspaceId}`,
+      `unitee-spk-save:${context.workspaceId}:${recordId}`,
       { mode: "exclusive" },
       async () => {
         assertWorkspaceContext(context);
@@ -353,7 +353,8 @@
     assertWorkspaceContext(context);
     const { data: serverRow, error } = await withWorkspaceSaveLock(
       context,
-      () => context.client.rpc("save_spk", { p_payload: payload })
+      recordId,
+      () => context.client.rpc("save_spk_guarded", { p_payload: payload })
     );
     if (error) throw error;
     assertWorkspaceContext(context);
