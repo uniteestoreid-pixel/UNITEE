@@ -1229,14 +1229,14 @@ $("#backupBtn").addEventListener("click", async () => {
   const button = $("#backupBtn"); button.disabled = true;
   try {
     const backup = window.SpkCloud?.isActive()
-      ? await window.SpkCloud.exportBackup(records, getLogos())
+      ? await window.SpkCloud.exportFullWorkspaceBackup(records, getLogos())
       : { format: "spk-generator-backup", version: 2, exportedAt: new Date().toISOString(), source: "local", records, logos: getLogos() };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a"); link.href = url;
     link.download = `backup-spk-${new Date().toISOString().slice(0, 10)}.json`;
     link.click(); setTimeout(() => URL.revokeObjectURL(url), 1500);
-    toast(`Backup dibuat: ${records.length} SPK, termasuk file gambar yang dapat diunduh.`);
+    toast(backup.source === "supabase-full-workspace" ? `Backup lengkap: ${backup.tables.spk_records.length} SPK, ${backup.storageFiles.length} file Storage, dan seluruh tabel workspace.` : `Backup dibuat: ${records.length} SPK, termasuk file gambar yang dapat diunduh.`);
   } catch (error) {
     console.error(error); toast(window.SpkCloud?.isActive() ? window.SpkCloud.errorMessage(error) : "Backup gagal dibuat.", "error");
   } finally { button.disabled = false; }
