@@ -54,7 +54,9 @@ assert.match(html, /src="cloud\.js\?v=20261209-spk-save-lock-v2"/,
   'Concurrent-save fix must use a fresh cloud.js cache version');
 assert.match(cloud, /async function withWorkspaceSaveLock\(context, operation\)/,
   'SPK cloud saves must be serialized across tabs');
-assert.match(cloud, /navigator\.locks\.request\([\s\S]*unitee-spk-save:/,
+assert.match(cloud, /const lockManager = typeof navigator !== "undefined" \? navigator\.locks : null;/,
+  'SPK save serialization must use the browser Web Locks API when available');
+assert.match(cloud, /lockManager\.request\([\s\S]*unitee-spk-save:/,
   'SPK save serialization must use an origin-wide workspace lock');
 assert.match(cloud, /withWorkspaceSaveLock\(\s*context,\s*\(\) => context\.client\.rpc\("save_spk"/s,
   'The save_spk RPC must run inside the workspace save lock');
