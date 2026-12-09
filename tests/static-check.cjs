@@ -21,6 +21,7 @@ const deliveryLogoMigration = read('supabase/migrations/20261111040000_add_deliv
 const saveLockMigration = read('supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql');
 const guardedSaveMigration = read('supabase/migrations/20261209030104_guard_spk_save_concurrency.sql');
 const legacyGuardMigration = read('supabase/migrations/20261209030515_enforce_advisory_lock_in_legacy_spk_saves.sql');
+const counterBackupMigration = read('supabase/migrations/20261209030900_export_workspace_spk_counters.sql');
 const config = read('config.js');
 const build = read('build-config.cjs');
 const migration = read('supabase/migrations/20261028074039_initial_spk_generator_schema.sql');
@@ -75,6 +76,16 @@ assert.match(cloud, /readPaged\("spk_records", \[\["workspace_id", context\.work
   'Backup must query all SPK records, including soft-deleted rows');
 assert.match(cloud, /rpc\("export_workspace_spk_counters"/,
   'Backup must use a workspace-scoped RPC for protected SPK counters');
+
+assert.match(counterBackupMigration, /CREATE OR REPLACE FUNCTION public\.export_workspace_spk_counters\(p_workspace_id uuid\)/i,
+  'SPK counter export must be defined in a migration');
+assert.match(counterBackupMigration, /SECURITY DEFINER[\s\S]*auth\.uid\(\)[\s\S]*private\.is_workspace_member\(p_workspace_id\)/i,
+  'The counter export RPC must authenticate and verify workspace membership');
+assert.match(counterBackupMigration, /REVOKE ALL ON FUNCTION public\.export_workspace_spk_counters\(uuid\) FROM public, anon/i,
+  'The counter export RPC must not be executable by public or anonymous users');
+assert.match(counterBackupMigration, /GRANT EXECUTE ON FUNCTION public\.export_workspace_spk_counters\(uuid\) TO authenticated/i,
+  'Only authenticated members may call the counter export RPC');
+
 
 assert.match(cloud, /storage\.from\(BUCKET\)\.list\(folder/,
   'Backup must recursively list the workspace Storage prefix');
