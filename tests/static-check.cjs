@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql']) {
+for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', '${migrationPath}']) {
   assert.ok(fs.existsSync(path.join(root, file)), 'Missing required file: ' + file);
 }
 
@@ -18,9 +18,12 @@ const delivery = read('delivery.js');
 const accessoryMigration = read('supabase/migrations/20261031111600_add_accessory_spk_module.sql');
 const deliveryMigration = read('supabase/migrations/20261111034000_add_delivery_note_module.sql');
 const deliveryLogoMigration = read('supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql');
+const saveLockMigration = read('supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql');
 const config = read('config.js');
 const build = read('build-config.cjs');
 const migration = read('supabase/migrations/20261028074039_initial_spk_generator_schema.sql');
+assert.match(saveLockMigration, /ALTER FUNCTION public\.save_spk\(jsonb\) SET lock_timeout = '5s'/,
+  'SPK save RPC must fail fast rather than hold PostgREST connections in a row-lock queue');
 const pkg = JSON.parse(read('package.json'));
 
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
@@ -47,8 +50,16 @@ const accessoriesIndex = html.indexOf('src="accessories.js"');
 const scriptIndex = html.indexOf('src="script.js"');
 assert.ok(configIndex >= 0 && configIndex < cloudIndex && cloudIndex < accessoriesIndex && accessoriesIndex < scriptIndex,
   'Client scripts must load in config.js -> cloud.js -> accessories.js -> script.js order');
-assert.match(html, /src="cloud\.js\?v=20261209-workspace-retry-v1"/,
-  'Workspace retry fix must use a fresh cloud.js cache version');
+assert.match(html, /src="cloud\.js\?v=20261209-spk-save-lock-v2"/,
+  'Concurrent-save fix must use a fresh cloud.js cache version');
+assert.match(cloud, /async function withWorkspaceSaveLock\(context, operation\)/,
+  'SPK cloud saves must be serialized across tabs');
+assert.match(cloud, /navigator\.locks\.request\([\s\S]*unitee-spk-save:/,
+  'SPK save serialization must use an origin-wide workspace lock');
+assert.match(cloud, /withWorkspaceSaveLock\(\s*context,\s*\(\) => context\.client\.rpc\("save_spk"/s,
+  'The save_spk RPC must run inside the workspace save lock');
+assert.match(cloud, /55P03\|lock timeout\|canceling statement due to lock timeout/,
+  'Database lock timeouts must produce a safe, user-readable message');
 assert.match(css, /@media\s+print/i, 'Print CSS is missing');
 assert.ok(css.includes('.app-header, .page-nav, .cloud-panel, .editor, .preview-toolbar, .toast, .mode-notice { display: none !important; }'),
   'Print output must hide module navigation and account chrome before rendering the SPK');
