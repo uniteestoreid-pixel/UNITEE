@@ -693,23 +693,161 @@
     });
   }
 
-  async function exportBackup(records, logos) {
+  async function exportFullWorkspaceBackup(records, logos) {
     if (!isActive()) throw new Error("Backup cloud memerlukan login dan workspace aktif.");
-    async function hydrateImage(value, path) {
-      if (typeof value === "string" && value.startsWith("data:image/")) return value;
-      if (!path) return "";
-      const { data, error } = await client.storage.from(BUCKET).download(path);
-      if (error) throw error;
-      return blobToDataUrl(data);
+    const context = captureWorkspaceContext();
+    const pageSize = 500;
+
+    async function readPaged(table, filters = [], orderColumn = null) {
+      const rows = [];
+      for (let offset = 0; ; offset += pageSize) {
+        let request = context.client.from(table).select("*");
+        for (const [column, value] of filters) request = request.eq(column, value);
+        if (orderColumn) request = request.order(orderColumn, { ascending: true });
+        const { data, error } = await request.range(offset, offset + pageSize - 1);
+        if (error) throw new Error(`Gagal mengekspor tabel ${table}: ${error.message || error}`);
+        assertWorkspaceContext(context);
+        rows.push(...(data || []));
+        if (!data || data.length < pageSize) break;
+      }
+      return rows;
     }
-    const fullRecords = await Promise.all(records.map(async row => {
-      const record = { ...row };
-      record.designImage = await hydrateImage(row.designImage, row.designStoragePath);
-      if (record.selectedLogoSnapshot) record.selectedLogoSnapshot = { ...record.selectedLogoSnapshot, dataUrl: await hydrateImage(row.selectedLogoSnapshot?.dataUrl, row.selectedLogoSnapshot?.storagePath) };
-      return record;
+
+    async function readChildRows(table, recordIds) {
+      const rows = [];
+      for (let start = 0; start < recordIds.length; start += 100) {
+        const batch = recordIds.slice(start, start + 100);
+        for (let offset = 0; ; offset += pageSize) {
+          const { data, error } = await context.client.from(table).select("*")
+            .in("spk_id", batch)
+            .range(offset, offset + pageSize - 1);
+          if (error) throw new Error(`Gagal mengekspor tabel ${table}: ${error.message || error}`);
+          assertWorkspaceContext(context);
+          rows.push(...(data || []));
+          if (!data || data.length < pageSize) break;
+        }
+      }
+      return rows;
+    }
+
+    // Export every workspace table, including soft-deleted records and their child rows.
+    const [
+      workspaceRows, memberRows, logoRows, spkRows, accessoryRows, deliveryRows, counterRows
+    ] = await Promise.all([
+      readPaged("workspaces", [["id", context.workspaceId]], "id"),
+      readPaged("workspace_members", [["workspace_id", context.workspaceId]], "user_id"),
+      readPaged("company_logos", [["workspace_id", context.workspaceId]], "id"),
+      readPaged("spk_records", [["workspace_id", context.workspaceId]], "id"),
+      readPaged("accessory_spk_records", [["workspace_id", context.workspaceId]], "id"),
+      readPaged("delivery_note_records", [["workspace_id", context.workspaceId]], "id"),
+      (async () => {
+        const { data, error } = await context.client.rpc("export_workspace_spk_counters", {
+          p_workspace_id: context.workspaceId
+        });
+        if (error) throw new Error(`Gagal mengekspor counter nomor SPK: ${error.message || error}`);
+        assertWorkspaceContext(context);
+        return data || [];
+      })()
+    ]);
+    const spkIds = spkRows.map(row => row.id);
+    const [sizeRows, approvalRows, designRows] = await Promise.all([
+      readChildRows("spk_sizes", spkIds),
+      readChildRows("spk_approvals", spkIds),
+      readChildRows("spk_design_files", spkIds)
+    ]);
+
+    // Walk only this workspace's Storage prefix. Folder entries have id === null.
+    const pendingFolders = [context.workspaceId];
+    const seenFolders = new Set(pendingFolders);
+    const storageManifest = [];
+    const seenPaths = new Set();
+    for (let index = 0; index < pendingFolders.length; index++) {
+      const folder = pendingFolders[index];
+      for (let offset = 0; ; offset += 100) {
+        const { data, error } = await context.client.storage.from(BUCKET).list(folder, {
+          limit: 100, offset, sortBy: { column: "name", order: "asc" }
+        });
+        if (error) throw new Error(`Gagal membaca daftar file Storage: ${error.message || error}`);
+        for (const entry of data || []) {
+          const path = `${folder}/${entry.name}`;
+          if (entry.id === null) {
+            if (!seenFolders.has(path)) { seenFolders.add(path); pendingFolders.push(path); }
+          } else if (!seenPaths.has(path)) {
+            seenPaths.add(path);
+            storageManifest.push({
+              path, size: Number(entry.metadata?.size) || 0,
+              mimeType: entry.metadata?.mimetype || "application/octet-stream",
+              createdAt: entry.created_at || null, updatedAt: entry.updated_at || null
+            });
+          }
+        }
+        if (!data || data.length < 100) break;
+      }
+      assertWorkspaceContext(context);
+    }
+
+    // Download every object into the JSON package. Limit parallel requests to avoid
+    // saturating Storage/PostgREST connections while the backup is being assembled.
+    const storageFiles = new Array(storageManifest.length);
+    let nextFile = 0;
+    async function downloadWorker() {
+      while (true) {
+        const index = nextFile++;
+        if (index >= storageManifest.length) return;
+        const file = storageManifest[index];
+        const { data, error } = await context.client.storage.from(BUCKET).download(file.path);
+        if (error) throw new Error(`Gagal mengunduh file ${file.path}: ${error.message || error}`);
+        storageFiles[index] = {
+          ...file,
+          mimeType: data.type || file.mimeType,
+          size: data.size || file.size,
+          dataUrl: await blobToDataUrl(data)
+        };
+        assertWorkspaceContext(context);
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(3, storageManifest.length) }, () => downloadWorker()));
+
+    const assetsByPath = new Map(storageFiles.map(file => [file.path, file.dataUrl]));
+    const fullRecords = records.map(row => ({
+      ...row,
+      designImage: assetsByPath.get(row.designStoragePath) || row.designImage || "",
+      selectedLogoSnapshot: row.selectedLogoSnapshot ? {
+        ...row.selectedLogoSnapshot,
+        dataUrl: assetsByPath.get(row.selectedLogoSnapshot.storagePath) || row.selectedLogoSnapshot.dataUrl || ""
+      } : row.selectedLogoSnapshot
     }));
-    const fullLogos = await Promise.all(logos.map(async logo => ({ ...logo, dataUrl: await hydrateImage(logo.dataUrl, logo.storagePath) })));
-    return { format: "spk-generator-backup", version: 2, exportedAt: new Date().toISOString(), source: "supabase", workspace: { id: workspaceId, name: workspaceName }, records: fullRecords, logos: fullLogos };
+    const fullLogos = logos.map(logo => ({
+      ...logo,
+      dataUrl: assetsByPath.get(logo.storagePath) || logo.dataUrl || ""
+    }));
+
+    assertWorkspaceContext(context);
+    const tables = {
+      workspaces: workspaceRows,
+      workspace_members: memberRows,
+      company_logos: logoRows,
+      spk_records: spkRows,
+      spk_sizes: sizeRows,
+      spk_approvals: approvalRows,
+      spk_design_files: designRows,
+      spk_number_counters: counterRows,
+      accessory_spk_records: accessoryRows,
+      delivery_note_records: deliveryRows
+    };
+    return {
+      format: "spk-generator-backup",
+      version: 3,
+      exportedAt: new Date().toISOString(),
+      source: "supabase-full-workspace",
+      workspace: { id: workspaceId, name: workspaceName },
+      counts: Object.fromEntries(Object.entries(tables).map(([name, rows]) => [name, rows.length])),
+      records: fullRecords,
+      logos: fullLogos,
+      tables,
+      storage: { bucket: BUCKET, files: storageFiles.length, totalBytes: storageManifest.reduce((sum, file) => sum + file.size, 0) },
+      storageFiles
+    };
   }
 
   async function init() {
@@ -764,7 +902,7 @@
 
   window.SpkCloud = {
     init, configured, isActive, isAdmin, getWorkspaceId: () => workspaceId, getUserId: () => session?.user?.id || null, getRole: () => currentRole,
-    saveRecord, deleteRecord, saveLogo, deleteLogo, nextSpkNumber, importRecords, exportBackup,
+    saveRecord, deleteRecord, saveLogo, deleteLogo, nextSpkNumber, importRecords, exportBackup: exportFullWorkspaceBackup, exportFullWorkspaceBackup,
     signPath,
     getClient: () => client,
     errorMessage,
