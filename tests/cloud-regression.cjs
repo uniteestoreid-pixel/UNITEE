@@ -11,6 +11,8 @@ const membershipReads = [];
 let startNewCalls = 0;
 let currentUserId = 'user-a';
 let authListener;
+let membershipFailuresRemaining = 1;
+let membershipRequestAttempts = 0;
 const mockSizeRows = Array.from({ length: 1105 }, (_, index) => ({
   spk_id: 'spk-shared-1',
   category: `test-category-${Math.floor(index / 10)}`,
@@ -73,7 +75,19 @@ class Query {
     return this;
   }
   in(column, value) { this.filters.push(['in', column, value]); return this; }
-  then(resolve, reject) { return Promise.resolve().then(() => resolve({ data: this.result(), error: null }), reject); }
+  then(resolve, reject) {
+    return Promise.resolve().then(() => {
+      const userFilter = this.filters.find(item => item[0] === 'eq' && item[1] === 'user_id');
+      if (this.table === 'workspace_members' && userFilter) {
+        membershipRequestAttempts++;
+        if (membershipFailuresRemaining > 0) {
+          membershipFailuresRemaining--;
+          return resolve({ data: null, error: { code: 'PGRST003', status: 504, message: 'Timed out acquiring connection from connection pool.' } });
+        }
+      }
+      return resolve({ data: this.result(), error: null });
+    }, reject);
+  }
   result() {
     if (this.table === 'workspace_members') {
       const userFilter = this.filters.find(item => item[0] === 'eq' && item[1] === 'user_id');
@@ -152,8 +166,26 @@ async function waitFor(predicate, message) {
 }
 
 (async () => {
+  // Mirror the initial hidden classes present in index.html before cloud.js updates the UI.
+  ['workspaceRetryPanel', 'workspaceSetup', 'workspaceControls'].forEach(id => element(id).classList.add('hidden'));
   vm.runInNewContext(source, context, { filename: 'cloud.js' });
-  await waitFor(() => window.SpkCloud?.getWorkspaceId() === 'workspace-a', 'Initial session did not load its workspace');
+  await waitFor(() => !element('workspaceRetryPanel').classList.contains('hidden'),
+    'A failed membership request must show the retry panel rather than the create-workspace form');
+  assert.equal(element('workspaceSetup').classList.contains('hidden'), true,
+    'A connection timeout must never expose the create-workspace form as if membership were empty');
+  assert.equal(element('workspaceControls').classList.contains('hidden'), true,
+    'Workspace controls remain hidden until membership is successfully verified');
+  assert.equal(element('cloudStatus').textContent.includes('Jangan buat workspace baru'), true,
+    'A PostgREST pool timeout must explain that the existing workspace must not be recreated');
+  await handlers.get('retryMembershipBtn:click')();
+  await waitFor(() => window.SpkCloud?.getWorkspaceId() === 'workspace-a',
+    'Manual membership retry should activate the existing workspace');
+  assert.equal(membershipRequestAttempts, 2,
+    'The first transient pool timeout should be followed by exactly one explicit manual retry');
+  assert.equal(element('workspaceRetryPanel').classList.contains('hidden'), true,
+    'The retry panel should disappear after the workspace loads successfully');
+  assert.equal(element('workspaceSetup').classList.contains('hidden'), true,
+    'Existing workspace membership must keep the create-workspace form hidden');
   const initiallyLoadedRecords = JSON.parse(storage.get('spk_generator_data_v3'));
   assert.equal(initiallyLoadedRecords.length, 1, 'Initial member should see the workspace SPK');
   assert.equal(initiallyLoadedRecords[0].sizes.length, 1105,

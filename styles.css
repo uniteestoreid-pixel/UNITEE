@@ -3984,3 +3984,27 @@ body.delivery-mode .header-actions > :not(#accountMenuBtn) { display: none !impo
     line-height: 1.25 !important;
   }
 }
+
+
+.workspace-retry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 900px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 1px solid #e6c98d;
+  border-radius: 8px;
+  background: #fff9e8;
+  color: #71531a;
+}
+.workspace-retry p {
+  margin: 4px 0 0;
+  color: #806a3e;
+  font-size: 12px;
+  line-height: 1.4;
+}
+@media (max-width: 640px) {
+  .workspace-retry { align-items: stretch; flex-direction: column; }
+}
