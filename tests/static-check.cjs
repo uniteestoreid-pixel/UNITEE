@@ -60,14 +60,19 @@ assert.match(html, /id="deliveryPage"/);
 assert.match(html, /src="delivery\.js/);
 assert.match(html, /src="accessories\.js"/);
 assert.ok(html.includes('src="invoice.js?v=20261210-design-invoice-sequence-v1"'), 'Invoice module must use the current cache version');
-assert.ok(html.includes('href="styles.css?v=20261210-invoice-portrait-v1"'), 'Invoice layout stylesheet must use the current cache version');
+assert.ok(html.includes('href="styles.css?v=20261210-invoice-top-half-v1"'), 'Invoice layout stylesheet must use the current cache version');
 assert.match(html, /A4 · Portrait/, 'Invoice preview must identify the portrait page orientation');
+assert.ok(script.includes('2: "VENTURO", 3: "RYTMO", 4: "FORME"'), 'SPK logo slots must map Venturo and Forme to the corrected slots');
 assert.match(css, /@page invoice-a4\s*\{\s*size:\s*210mm 297mm;/,
   'Invoice print page must use exact A4 portrait dimensions');
 assert.match(css, /body\.invoice-mode #invoiceDocument[\s\S]*?width:\s*210mm !important;/,
   'Invoice document must use full A4 portrait width');
 assert.match(css, /@page invoice-a4\s*\{\s*size:\s*210mm 297mm;\s*margin:\s*0;\s*\}/,
   'Final invoice page rule must override earlier settings with A4 portrait');
+assert.match(css, /body\.invoice-mode \.invoice-page-frame\s*\{[\s\S]*?height:\s*148\.5mm !important;[\s\S]*?border:\s*1\.2px solid #111 !important;/,
+  'Invoice frame must occupy only the upper half of the A4 page');
+assert.match(css, /body\.invoice-mode #invoiceDocument\s*\{[\s\S]*?height:\s*297mm !important;/,
+  'Invoice document keeps the complete A4 portrait sheet so the lower half stays blank');
 assert.match(html, /A4 · Portrait/, 'Invoice preview must identify the portrait page orientation');
 assert.match(invoice, /const TABLE = "design_invoice_records"/);
 assert.match(invoiceNumberMigration, /create table if not exists public\.design_invoice_number_counters/,
@@ -421,7 +426,7 @@ assert.match(deliveryMigration, /private\.is_workspace_member\(workspace_id\)/);
 assert.match(deliveryMigration, /revoke all on table public\.delivery_note_records from public, anon/);
 assert.match(delivery, /const LOGO_STORAGE_KEY = "spk_generator_logos_v1"/,
   'Delivery note must reuse the same SPK logo storage');
-assert.ok(delivery.includes('const BRAND_BY_SLOT = { 1: "UNITEE", 2: "FORME", 3: "RYTMO", 4: "VENTURO" };'),
+assert.ok(delivery.includes('const BRAND_BY_SLOT = { 1: "UNITEE", 2: "VENTURO", 3: "RYTMO", 4: "FORME" };'),
   'Delivery note logo choices must include the four SPK brands in slot order');
 assert.ok(delivery.includes('logo_id: selectedSpkLogo()?.id'),
   'Delivery note must persist the selected SPK logo identity');
