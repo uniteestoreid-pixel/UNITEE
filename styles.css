@@ -1479,11 +1479,11 @@ body.delivery-mode .header-actions > :not(#accountMenuBtn) { display: none !impo
 @media print {
   html, body { width: 210mm !important; min-width: 0 !important; margin: 0 !important; background: #fff !important; overflow: visible !important; }
   body { font-family: Arial, Helvetica, sans-serif !important; }
-  body:not(.accessory-mode):not(.delivery-mode) .app {
+  body:not(.accessory-mode):not(.delivery-mode):not(.invoice-mode) .app {
     display: block !important; width: 200mm !important; max-width: 200mm !important;
     margin: 0 auto !important; padding: 0 !important;
   }
-  body:not(.accessory-mode):not(.delivery-mode) .preview-wrap {
+  body:not(.accessory-mode):not(.delivery-mode):not(.invoice-mode) .preview-wrap {
     display: block !important; width: 200mm !important; max-width: 200mm !important;
     margin: 0 !important; padding: 0 !important; overflow: visible !important;
   }
@@ -3041,7 +3041,7 @@ body.delivery-mode .header-actions > :not(#accountMenuBtn) { display: none !impo
     background: #fff !important;
     overflow: visible !important;
   }
-  body:not(.accessory-mode):not(.delivery-mode) .app {
+  body:not(.accessory-mode):not(.delivery-mode):not(.invoice-mode) .app {
     display: block !important;
     box-sizing: border-box !important;
     width: 210mm !important;
@@ -3050,7 +3050,7 @@ body.delivery-mode .header-actions > :not(#accountMenuBtn) { display: none !impo
     margin: 0 !important;
     padding: 0 !important;
   }
-  body:not(.accessory-mode):not(.delivery-mode) .preview-wrap {
+  body:not(.accessory-mode):not(.delivery-mode):not(.invoice-mode) .preview-wrap {
     display: block !important;
     box-sizing: border-box !important;
     width: 210mm !important;
@@ -3244,14 +3244,14 @@ body.delivery-mode .header-actions > :not(#accountMenuBtn) { display: none !impo
     background: #fff !important;
     color: #111 !important;
   }
-  body:not(.accessory-mode):not(.delivery-mode) .app {
+  body:not(.accessory-mode):not(.delivery-mode):not(.invoice-mode) .app {
     display: block !important;
     width: 210mm !important;
     max-width: 210mm !important;
     margin: 0 !important;
     padding: 0 !important;
   }
-  body:not(.accessory-mode):not(.delivery-mode) .preview-wrap {
+  body:not(.accessory-mode):not(.delivery-mode):not(.invoice-mode) .preview-wrap {
     display: block !important;
     width: 210mm !important;
     max-width: 210mm !important;
@@ -4278,4 +4278,22 @@ body.invoice-mode .header-actions > :not(#accountMenuBtn) { display:none !import
   body.invoice-mode .invoice-bank-block { font-size:10pt !important; }
   body.invoice-mode .invoice-document-signatures { margin-top:13mm !important; font-size:10pt !important; }
   body.invoice-mode .invoice-sign-line { height:17mm !important; }
+}
+
+
+/* Invoice print isolation: explicitly prevent the production SPK from entering invoice PDFs. */
+@media print {
+  body.invoice-mode .app,
+  body.invoice-mode .preview-wrap,
+  body.invoice-mode #spk,
+  body.invoice-mode #accessoryPage,
+  body.invoice-mode #deliveryPage {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  body.invoice-mode #invoicePage,
+  body.invoice-mode #invoiceDocument {
+    display: block !important;
+    visibility: visible !important;
+  }
 }
