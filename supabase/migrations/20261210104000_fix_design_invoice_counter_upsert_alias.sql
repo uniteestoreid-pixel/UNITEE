@@ -18,12 +18,19 @@ begin
     (workspace_id, last_seq, updated_at)
   values (
     p_workspace_id,
-    coalesce((
-      select max(substring(invoice_row.invoice_no from '([0-9]{6})$')::integer)
-      from public.design_invoice_records invoice_row
-      where invoice_row.workspace_id = p_workspace_id
-        and invoice_row.invoice_no ~ '^UCA/[0-9]{8}/[0-9]{6}$'
-    ), 100000) + 1,
+    greatest(
+      coalesce((
+        select max(substring(invoice_row.invoice_no from '([0-9]{6})$')::integer)
+        from public.design_invoice_records invoice_row
+        where invoice_row.workspace_id = p_workspace_id
+          and invoice_row.invoice_no ~ '^UCA/[0-9]{8}/[0-9]{6}$'
+      ), 100000),
+      100000 + (
+        select count(*)::integer
+        from public.design_invoice_records existing_invoice
+        where existing_invoice.workspace_id = p_workspace_id
+      )
+    ) + 1,
     now()
   )
   on conflict (workspace_id) do update
