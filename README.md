@@ -86,3 +86,11 @@ GitHub Actions menjalankan pemeriksaan lalu menerbitkan situs ke GitHub Pages se
 - Pilih logo yang sesuai dengan brand/order; dokumen invoice menampilkan gambar logo terpilih saja, bukan nama brand bawaan.
 - Logo yang dipilih disimpan bersama invoice (ID, label, dan lokasi file Storage) agar invoice yang dibuka kembali tetap memakai logo yang sama.
 - Cetak/PDF memerlukan logo terpilih dan menunggu gambar logo siap dimuat sebelum membuka dialog cetak.
+
+
+### Invoice pemesanan desain — pembaruan layout
+
+- Kolom **Satuan** dihapus; item invoice hanya memuat layanan/deskripsi, kuantitas, harga, dan total.
+- Data invoice lama yang masih menyimpan nilai satuan tetap dapat dibuka; nilai lama diabaikan pada tampilan baru.
+- Dokumen invoice menggunakan proporsi A4 portrait, dengan rincian, terbilang, catatan, total pembayaran, dan area tanda tangan yang ditata ulang.
+- Penyimpanan invoice meneruskan pilihan logo SPK yang tervalidasi; tidak lagi membaca variabel logo yang tidak didefinisikan.
