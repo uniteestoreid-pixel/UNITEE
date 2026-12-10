@@ -96,7 +96,7 @@
         .map((logo, index) => {
           const slot = Number(logo.slot) || index + 1;
           const rawLabel = String(logo.label || "").trim();
-          const genericLabel = !rawLabel || /^logo\\s*\\d*$/i.test(rawLabel);
+          const genericLabel = !rawLabel || /^logo\s*\d*$/i.test(rawLabel);
           return {
             id: logo.id,
             label: genericLabel ? (BRAND_BY_SLOT[slot] || "Logo " + slot) : rawLabel,
@@ -175,7 +175,7 @@
       const current = getSpkLogos().find(logo => logo.id === snapshot.id);
       if (current?.dataUrl) snapshot = { ...snapshot, dataUrl: current.dataUrl, storagePath: snapshot.storagePath || current.storagePath };
     }
-    if (snapshot?.storagePath && !snapshot.dataUrl && window.SpkCloud?.isActive?.() && typeof window.SpkCloud.signPath === "function") {
+    if (snapshot?.storagePath && window.SpkCloud?.isActive?.() && typeof window.SpkCloud.signPath === "function") {
       try { snapshot.dataUrl = await window.SpkCloud.signPath(snapshot.storagePath); }
       catch (error) { console.warn("Invoice logo could not be signed", error); }
     }
@@ -186,7 +186,7 @@
   async function selectInvoiceLogo() {
     const selected = selectedInvoiceLogo();
     state.selectedLogoSnapshot = logoSnapshot(selected);
-    if (state.selectedLogoSnapshot?.storagePath && !state.selectedLogoSnapshot.dataUrl
+    if (state.selectedLogoSnapshot?.storagePath
       && window.SpkCloud?.isActive?.() && typeof window.SpkCloud.signPath === "function") {
       try { state.selectedLogoSnapshot.dataUrl = await window.SpkCloud.signPath(state.selectedLogoSnapshot.storagePath); }
       catch (error) { status("Logo dipilih, tetapi gambarnya belum bisa dimuat. Muat ulang workspace lalu coba lagi.", true); }
@@ -622,6 +622,42 @@
     try { validate(); return true; }
     catch (error) { status(error.message, true); return false; }
   }
+  function waitForImage(image, timeout = 10000) {
+    if (!image || image.hidden || !image.getAttribute("src")) return Promise.resolve(false);
+    const ready = () => image.complete && image.naturalWidth > 0;
+    if (image.complete) return Promise.resolve(ready());
+    return new Promise(resolve => {
+      let timer;
+      let settled = false;
+      const finish = success => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        image.removeEventListener("load", onLoad);
+        image.removeEventListener("error", onError);
+        resolve(Boolean(success && ready()));
+      };
+      const onLoad = () => finish(true);
+      const onError = () => finish(false);
+      image.addEventListener("load", onLoad);
+      image.addEventListener("error", onError);
+      timer = setTimeout(() => finish(ready()), timeout);
+    });
+  }
+  async function prepareLogoForPrint() {
+    let selected = state.selectedLogoSnapshot?.id ? state.selectedLogoSnapshot : selectedInvoiceLogo();
+    if (!selected?.id) throw new Error("Pilih logo dari daftar logo SPK terlebih dahulu.");
+    const image = $("#invPreviewLogo");
+    updateLogoPreview();
+    if (await waitForImage(image)) return;
+    if (selected.storagePath && window.SpkCloud?.isActive?.() && typeof window.SpkCloud.signPath === "function") {
+      selected = { ...selected, dataUrl: await window.SpkCloud.signPath(selected.storagePath) };
+      state.selectedLogoSnapshot = selected;
+      updateLogoPreview();
+      if (await waitForImage(image)) return;
+    }
+    throw new Error("Gambar logo belum berhasil dimuat. Muat ulang workspace atau pilih logo lain, lalu coba cetak kembali.");
+  }
   async function printDocument() {
     if (state.printing || state.saving || !validateForPrint()) return;
     state.printing = true;
@@ -629,6 +665,7 @@
     const originalTitle = document.title;
     try {
       updatePreview();
+      await prepareLogoForPrint();
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       document.title = (value("#invNumber") + " " + value("#invCustomer") + " Invoice")
         .replace(/[\\/:*?"<>|]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
@@ -762,7 +799,7 @@
   window.addEventListener("spkcloud:loaded", () => {
     const selectedId = state.selectedLogoSnapshot?.id || value("#invLogoSelect");
     renderLogoChoices(selectedId);
-    if (selectedId) void selectInvoiceLogo();
+    if (selectedId && getSpkLogos().some(logo => logo.id === selectedId)) void selectInvoiceLogo();
     else updateLogoPreview();
     loadRecords().catch(error => status(error.message || "Arsip invoice gagal dimuat.", true));
   });
