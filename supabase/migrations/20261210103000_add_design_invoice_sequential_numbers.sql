@@ -58,7 +58,7 @@ begin
     now()
   )
   on conflict (workspace_id) do update
-    set last_seq = public.design_invoice_number_counters.last_seq + 1,
+    set last_seq = counter_row.last_seq + 1,
         updated_at = now()
   returning last_seq into v_seq;
 
