@@ -94,3 +94,13 @@ GitHub Actions menjalankan pemeriksaan lalu menerbitkan situs ke GitHub Pages se
 - Data invoice lama yang masih menyimpan nilai satuan tetap dapat dibuka; nilai lama diabaikan pada tampilan baru.
 - Dokumen invoice menggunakan proporsi A4 portrait, dengan rincian, terbilang, catatan, total pembayaran, dan area tanda tangan yang ditata ulang.
 - Penyimpanan invoice meneruskan pilihan logo SPK yang tervalidasi; tidak lagi membaca variabel logo yang tidak didefinisikan.
+
+
+### Penomoran invoice desain
+
+- Format nomor: `UCA/YYYYMMDD/100001`.
+- Enam digit terakhir dialokasikan berurutan per workspace melalui fungsi database yang aman terhadap permintaan bersamaan.
+- Nomor pertama untuk workspace tanpa invoice bernomor baru adalah `100001`; setiap invoice baru mendapat urutan berikutnya.
+- Arsip invoice lama dipakai untuk menentukan urutan awal saat counter baru dibuat; invoice yang diarsipkan tetap dihitung agar nomor tidak terpakai ulang.
+- Mode lokal tanpa workspace menggunakan penghitung browser yang terpisah.
+- Dokumen invoice dicetak dalam orientasi A4 landscape dengan bingkai luar, seperti contoh invoice referensi.
