@@ -236,7 +236,7 @@
     $("#invCustomer").value = "";
     $("#invPhone").value = "";
     $("#invPayment").value = "PENJUALAN NON TUNAI";
-    $("#invSales").value = "ZAKKI";
+    $("#invSales").value = "";
     $("#invDiscount").value = "0";
     $("#invDownPayment").value = "0";
     $("#invNotes").value = "Invoice ini untuk pemesanan jasa desain, bukan untuk produksi pakaian.\nWaktu pengerjaan desain 2–4 hari kerja setelah DP diterima.\nTermasuk revisi minor maksimal 2 kali.\nFile akhir dikirim dalam format PNG / JPG (HD) dan PNG (Transparent).";
