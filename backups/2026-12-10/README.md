@@ -13,6 +13,7 @@
 - Snapshot stored in private schema table: `private.unitee_backup_snapshots`
 - Snapshot ID: `9d41e46e-423a-443f-85ce-a71e5612cebc`
 - Snapshot label: `UNITEE-FULL-DB-SNAPSHOT-2026-12-10`
+- Payload SHA-256: `843d9d72d06c5520de3d914e4d964b34029a7ae71c0c58b9e852053eb168f71e`
 - Exported table rows: **4,083** across 12 public application tables.
 - Included schema metadata: columns, constraints, indexes, RLS policies, custom functions, extension metadata, Storage bucket metadata, Storage object manifest, and safe Auth user profile fields.
 - Auth password hashes, sessions, refresh/recovery tokens, MFA secrets, and Vault secrets are intentionally not exported.
