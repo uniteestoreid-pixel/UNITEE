@@ -61,6 +61,7 @@ assert.match(html, /src="delivery\.js/);
 assert.match(html, /src="accessories\.js"/);
 assert.ok(html.includes('src="invoice.js?v=20261210-design-invoice-sequence-v1"'), 'Invoice module must use the current cache version');
 assert.ok(html.includes('href="styles.css?v=20261210-invoice-landscape-v1"'), 'Invoice layout stylesheet must use the current cache version');
+assert.match(html, /A4 · Landscape/, 'Invoice preview must identify the landscape page orientation');
 assert.match(invoice, /const TABLE = "design_invoice_records"/);
 assert.match(invoiceNumberMigration, /create table if not exists public\.design_invoice_number_counters/,
   'Sequential invoice numbering must have a workspace counter table');
