@@ -66,6 +66,14 @@ assert.match(invoice, /selected_logo_storage_path/,
   'Saved invoices must retain the selected logo storage path');
 assert.match(invoice, /Pilih logo dari daftar logo SPK/,
   'Invoice save and print must require a selected SPK logo');
+assert.match(invoice, /function payload\(items, totals, context, selectedLogo\)/,
+  'Invoice payload must receive the selected logo rather than read an undefined variable');
+assert.match(invoice, /payload\(validated\.items, validated\.totals, context, validated\.selectedLogo\)/,
+  'Saving must pass the logo validated with the invoice');
+assert.doesNotMatch(invoice, /data-invoice-field="unit"|const unit = get\("unit"\)|item\.unit \|\| "Desain"/,
+  'Invoice items must not include a separate unit field');
+assert.doesNotMatch(html, /<span>Satuan<\/span>/,
+  'Invoice form must not display the Satuan column');
 assert.doesNotMatch(css, /body:not\(\.accessory-mode\):not\(\.delivery-mode\) \.app\s*\{/,
   'Generic SPK print layout must not apply to invoice mode');
 assert.match(css, /body:not\(\.accessory-mode\):not\(\.delivery-mode\):not\(\.invoice-mode\) \.app\s*\{/,
