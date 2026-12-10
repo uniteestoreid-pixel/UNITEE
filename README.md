@@ -77,3 +77,12 @@ GitHub Actions menjalankan pemeriksaan lalu menerbitkan situs ke GitHub Pages se
 - Project DB, RLS, RPC, policy Storage, dan log 24 jam telah diperiksa langsung. Tidak ada error save/storage relevan di log; pemeriksaan dua akun memakai backend tiruan karena database hanya memiliki satu anggota aktif.
 
 
+
+
+## Invoice Pemesanan Desain
+
+- Pilih tab **Invoice Pemesanan Desain** untuk membuat tagihan jasa desain.
+- Pemilih **Logo invoice** mengambil opsi dari empat slot logo yang dikelola pada bagian **Pilihan logo** di modul SPK.
+- Pilih logo yang sesuai dengan brand/order; dokumen invoice menampilkan gambar logo terpilih saja, bukan nama brand bawaan.
+- Logo yang dipilih disimpan bersama invoice (ID, label, dan lokasi file Storage) agar invoice yang dibuka kembali tetap memakai logo yang sama.
+- Cetak/PDF memerlukan logo terpilih dan menunggu gambar logo siap dimuat sebelum membuka dialog cetak.
