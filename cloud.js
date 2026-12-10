@@ -667,7 +667,7 @@
     });
   }
 
-  async function importRecords(records, logos) {
+  async function importRecords(records, logos, invoices = []) {
     if (!isActive()) throw new Error("Login ke workspace cloud sebelum mengimpor.");
     if (isAdmin() && Array.isArray(logos) && logos.length && confirm("Ganti/perbarui logo bersama workspace dari file backup?")) {
       for (const logo of logos.slice(0, 4)) await saveLogo({ ...logo, storagePath: null });
@@ -684,7 +684,8 @@
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
     emit("loaded", { workspaceId, workspaceName, count: cache.length });
-    return { added, skipped };
+    const invoiceResult = await window.SpkInvoice?.importRecords?.(invoices) || { added: 0, skipped: 0 };
+    return { added, skipped, invoiceResult };
   }
 
   async function blobToDataUrl(blob) {
@@ -732,7 +733,7 @@
 
     // Export every workspace table, including soft-deleted records and their child rows.
     const [
-      workspaceRows, memberRows, logoRows, spkRows, accessoryRows, deliveryRows, counterRows
+      workspaceRows, memberRows, logoRows, spkRows, accessoryRows, deliveryRows, invoiceRows, counterRows
     ] = await Promise.all([
       readPaged("workspaces", [["id", context.workspaceId]], "id"),
       readPaged("workspace_members", [["workspace_id", context.workspaceId]], "user_id"),
@@ -740,6 +741,7 @@
       readPaged("spk_records", [["workspace_id", context.workspaceId]], "id"),
       readPaged("accessory_spk_records", [["workspace_id", context.workspaceId]], "id"),
       readPaged("delivery_note_records", [["workspace_id", context.workspaceId]], "id"),
+      readPaged("design_invoice_records", [["workspace_id", context.workspaceId]], "id"),
       (async () => {
         const { data, error } = await context.client.rpc("export_workspace_spk_counters", {
           p_workspace_id: context.workspaceId
@@ -833,7 +835,8 @@
       spk_design_files: designRows,
       spk_number_counters: counterRows,
       accessory_spk_records: accessoryRows,
-      delivery_note_records: deliveryRows
+      delivery_note_records: deliveryRows,
+      design_invoice_records: invoiceRows
     };
     return {
       format: "spk-generator-backup",
@@ -844,6 +847,7 @@
       counts: Object.fromEntries(Object.entries(tables).map(([name, rows]) => [name, rows.length])),
       records: fullRecords,
       logos: fullLogos,
+      invoices: invoiceRows,
       tables,
       storage: { bucket: BUCKET, files: storageFiles.length, totalBytes: storageManifest.reduce((sum, file) => sum + file.size, 0) },
       storageFiles
