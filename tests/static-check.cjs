@@ -56,7 +56,7 @@ assert.match(html, /id="deliveryPageTab"/);
 assert.match(html, /id="deliveryPage"/);
 assert.match(html, /src="delivery\.js/);
 assert.match(html, /src="accessories\.js"/);
-assert.match(html, /src="invoice\.js\?v=20261210-design-invoice-v1"/);
+assert.match(html, /src="invoice\\.js\\?v=20261210-design-invoice-logo-v1"/);
 assert.match(invoice, /const TABLE = "design_invoice_records"/);
 assert.match(invoice, /const LOGO_STORAGE_KEY = "spk_generator_logos_v1"/,
   'Invoice must reuse the logo slots managed by the SPK module');
