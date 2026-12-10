@@ -60,7 +60,8 @@ assert.match(html, /id="deliveryPage"/);
 assert.match(html, /src="delivery\.js/);
 assert.match(html, /src="accessories\.js"/);
 assert.ok(html.includes('src="invoice.js?v=20261210-design-invoice-sequence-v1"'), 'Invoice module must use the current cache version');
-assert.ok(html.includes('href="styles.css?v=20261210-invoice-landscape-v2"'), 'Invoice layout stylesheet must use the current cache version');
+assert.ok(html.includes('href="styles.css?v=20261210-invoice-portrait-v1"'), 'Invoice layout stylesheet must use the current cache version');
+assert.match(html, /A4 · Portrait/, 'Invoice preview must identify the portrait page orientation');
 assert.match(css, /@page invoice-a4\s*\{\s*size:\s*297mm 210mm;/,
   'Invoice print page must use exact A4 landscape dimensions');
 assert.match(css, /body\.invoice-mode #invoiceDocument\s*\{[\s\S]*?width:\s*297mm !important;/,
@@ -106,10 +107,12 @@ assert.match(css, /body:not\(\.accessory-mode\):not\(\.delivery-mode\):not\(\.in
 assert.match(css, /body\.invoice-mode \.app,[\s\S]*?body\.invoice-mode #spk,[\s\S]*?\{\s*display:\s*none !important;\s*visibility:\s*hidden !important;/,
   'Invoice print must explicitly suppress the application and production SPK document');
 assert.match(invoice, /grand_total/);
-assert.match(css, /@page invoice-a4 \{ size:A4 landscape; margin:0; \}/,
-  'Invoice must print on A4 landscape pages');
-assert.match(css, /body\.invoice-mode \.invoice-page-frame[\s\S]*?width:297mm !important;[\s\S]*?height:210mm !important;/,
-  'Invoice print must fill one bordered A4 landscape page');
+assert.match(css, /@page invoice-a4\s*\{\s*size:\s*210mm 297mm;/,
+  'Invoice must print on A4 portrait pages');
+assert.match(css, /body\.invoice-mode \.invoice-page-frame[\s\S]*?width:\s*210mm !important;[\s\S]*?height:\s*297mm !important;/,
+  'Invoice print must fill one bordered A4 portrait page');
+assert.match(css, /body\.invoice-mode #invoiceDocument[\s\S]*?width:\s*210mm !important;[\s\S]*?height:\s*297mm !important;/,
+  'Invoice document width and height must match A4 portrait');
 assert.match(invoice, /window\.SpkInvoice = \{ importRecords, exportLocalRecords, refresh: loadRecords \}/);
 assert.ok(pkg.scripts?.check?.includes('node --check invoice.js'), 'The invoice module must be syntax-checked');
 const selectorIds = source => [...source.matchAll(/\$\(\s*["']#([\w-]+)["']\s*\)/g)].map(match => match[1]);
