@@ -1230,7 +1230,7 @@ $("#backupBtn").addEventListener("click", async () => {
   try {
     const backup = window.SpkCloud?.isActive()
       ? await window.SpkCloud.exportFullWorkspaceBackup(records, getLogos())
-      : { format: "spk-generator-backup", version: 2, exportedAt: new Date().toISOString(), source: "local", records, logos: getLogos() };
+      : { format: "spk-generator-backup", version: 3, exportedAt: new Date().toISOString(), source: "local", records, logos: getLogos(), invoices: window.SpkInvoice?.exportLocalRecords?.() || [] };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a"); link.href = url;
@@ -1259,8 +1259,9 @@ $("#importFile").addEventListener("change", async event => {
     if (window.SpkCloud?.isActive()) {
       const button = $("#importBtn"); button.disabled = true;
       try {
-        const result = await window.SpkCloud.importRecords(backup.records, backup.logos || []);
-        toast(`Impor cloud selesai: ${result.added} ditambahkan, ${result.skipped} dilewati.`);
+        const result = await window.SpkCloud.importRecords(backup.records, backup.logos || [], backup.invoices || backup.tables?.design_invoice_records || []);
+        const invoiceResult = result.invoiceResult || { added: 0, skipped: 0 };
+        toast(`Impor cloud selesai: ${result.added} SPK ditambahkan, ${result.skipped} dilewati; ${invoiceResult.added} invoice ditambahkan, ${invoiceResult.skipped} dilewati.`);
       } finally { button.disabled = false; }
       return;
     }
@@ -1297,8 +1298,9 @@ $("#importFile").addEventListener("change", async event => {
         updateDocumentLogo();
       }
     }
+    const invoiceResult = await window.SpkInvoice?.importRecords?.(backup.invoices || backup.tables?.design_invoice_records || []) || { added: 0, skipped: 0 };
     renderSaved();
-    toast(`Impor selesai: ${added} ditambahkan, ${skipped} dilewati.`);
+    toast(`Impor selesai: ${added} SPK ditambahkan, ${skipped} dilewati; ${invoiceResult.added} invoice ditambahkan, ${invoiceResult.skipped} dilewati.`);
   } catch (error) {
     toast(error.message || "File backup tidak valid.", "error");
   } finally {
