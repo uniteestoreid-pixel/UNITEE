@@ -5,6 +5,7 @@ const $$ = selector => [...document.querySelectorAll(selector)];
 const STORAGE_KEY = "spk_generator_data_v3";
 const LOGO_STORAGE_KEY = "spk_generator_logos_v1";
 const LOGO_COUNT = 4;
+const BRAND_BY_SLOT = { 1: "UNITEE", 2: "VENTURO", 3: "RYTMO", 4: "FORME" };
 const DRAFT_DATABASE = "spk_generator_drafts_v1";
 const DRAFT_STORE = "drafts";
 let selectedLogoId = null;
@@ -642,14 +643,20 @@ function getLogos() {
     return stored.filter((logo, index) => logo && typeof logo.id === "string" &&
       (logo.dataUrl || logo.active === true || String(logo.label || `Logo ${index + 1}`) !== `Logo ${index + 1}`))
       .slice(0, LOGO_COUNT)
-      .map((logo, index) => ({
-        id: logo.id,
-        label: String(logo.label || `Logo ${index + 1}`).slice(0, 40),
-        dataUrl: typeof logo.dataUrl === "string" && (/^data:image\//i.test(logo.dataUrl) || /^https?:\/\//i.test(logo.dataUrl)) ? logo.dataUrl : "",
-        storagePath: typeof logo.storagePath === "string" ? logo.storagePath : null,
-        version: Number(logo.version) || 1, slot: Number(logo.slot) || index + 1,
-        active: logo.active === true
-      }));
+      .map((logo, index) => {
+        const slot = Number(logo.slot) || index + 1;
+        const rawLabel = String(logo.label || "").trim();
+        const standardLabel = !rawLabel || /^logo\s*\d*$/i.test(rawLabel)
+          || ["UNITEE", "FORME", "RYTMO", "VENTURO"].includes(rawLabel.toUpperCase());
+        return {
+          id: logo.id,
+          label: (standardLabel ? (BRAND_BY_SLOT[slot] || "Logo " + slot) : rawLabel).slice(0, 40),
+          dataUrl: typeof logo.dataUrl === "string" && (/^data:image\//i.test(logo.dataUrl) || /^https?:\/\//i.test(logo.dataUrl)) ? logo.dataUrl : "",
+          storagePath: typeof logo.storagePath === "string" ? logo.storagePath : null,
+          version: Number(logo.version) || 1, slot,
+          active: logo.active === true
+        };
+      });
   } catch {
     toast("Daftar logo tidak dapat dibaca.", "error");
     return [];
