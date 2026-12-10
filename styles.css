@@ -4223,7 +4223,7 @@ body.delivery-mode .header-actions > :not(#accountMenuBtn) { display: none !impo
 body.invoice-mode .app, body.invoice-mode .accessory-page, body.invoice-mode .delivery-page { display:none !important; }
 body.invoice-mode .header-actions > :not(#accountMenuBtn) { display:none !important; }
 
-@page invoice-a4 { size: A4 portrait; margin: 0; }
+@page invoice-a4 { size: 297mm 210mm; margin: 0; }
 @media print {
   body.invoice-mode { margin:0 !important; padding:0 !important; background:#fff !important; }
   body.invoice-mode .app-header,
@@ -4458,7 +4458,7 @@ body.invoice-mode .header-actions > :not(#accountMenuBtn) { display:none !import
   .invoice-lower { grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:6px; }
 }
 
-@page invoice-a4 { size:A4 portrait; margin:0; }
+@page invoice-a4 { size:297mm 210mm; margin:0; }
 @media print {
   html, body { width:210mm !important; min-width:210mm !important; margin:0 !important; padding:0 !important; background:#fff !important; }
   body.invoice-mode .invoice-page {
@@ -4714,4 +4714,88 @@ body.invoice-mode .header-actions > :not(#accountMenuBtn) { display:none !import
     font-size:8.5pt !important;
   }
   body.invoice-mode .invoice-sign-line { height:13mm !important; }
+}
+
+
+/* Final hard override: print the existing horizontal invoice across the entire A4 landscape sheet. */
+@page {
+  size: 297mm 210mm;
+  margin: 0;
+}
+@page invoice-a4 {
+  size: 297mm 210mm;
+  margin: 0;
+}
+@media print {
+  html,
+  body,
+  body.invoice-mode,
+  body.invoice-mode #invoicePage,
+  body.invoice-mode .invoice-layout,
+  body.invoice-mode .invoice-preview-side,
+  body.invoice-mode #invoiceDocument,
+  body.invoice-mode .invoice-page-frame {
+    box-sizing: border-box !important;
+    width: 297mm !important;
+    min-width: 297mm !important;
+    max-width: 297mm !important;
+  }
+  html,
+  body,
+  body.invoice-mode,
+  body.invoice-mode #invoicePage,
+  body.invoice-mode .invoice-layout,
+  body.invoice-mode .invoice-preview-side {
+    height: 210mm !important;
+    min-height: 210mm !important;
+    max-height: 210mm !important;
+  }
+  body.invoice-mode #invoicePage {
+    page: invoice-a4 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    zoom: 1 !important;
+  }
+  body.invoice-mode .invoice-layout {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  body.invoice-mode .invoice-preview-side {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+  body.invoice-mode #invoiceDocument {
+    display: block !important;
+    page: invoice-a4 !important;
+    flex: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: 210mm !important;
+    min-height: 210mm !important;
+    max-height: 210mm !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    aspect-ratio: auto !important;
+    transform: none !important;
+    zoom: 1 !important;
+  }
+  body.invoice-mode .invoice-page-frame {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 210mm !important;
+    min-height: 210mm !important;
+    max-height: 210mm !important;
+    margin: 0 !important;
+    padding: 5mm !important;
+    border: 1.2px solid #111 !important;
+  }
 }
