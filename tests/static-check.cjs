@@ -56,9 +56,15 @@ assert.match(html, /id="deliveryPageTab"/);
 assert.match(html, /id="deliveryPage"/);
 assert.match(html, /src="delivery\.js/);
 assert.match(html, /src="accessories\.js"/);
-assert.ok(html.includes('src="invoice.js?v=20261210-design-invoice-layout-v3"'), 'Invoice module must use the current cache version');
-assert.ok(html.includes('href="styles.css?v=20261210-invoice-layout-v2"'), 'Invoice layout stylesheet must use the current cache version');
+assert.ok(html.includes('src="invoice.js?v=20261210-design-invoice-sequence-v1"'), 'Invoice module must use the current cache version');
+assert.ok(html.includes('href="styles.css?v=20261210-invoice-landscape-v1"'), 'Invoice layout stylesheet must use the current cache version');
 assert.match(invoice, /const TABLE = "design_invoice_records"/);
+assert.match(invoice, /client\.rpc\("next_design_invoice_number"/,
+  'Invoice numbers must be reserved sequentially by the workspace database');
+assert.match(invoice, /UCA\/\\d\{8\}\/\\d\{6\}/,
+  'Invoice numbers must use UCA/date/six-digit format');
+assert.match(invoice, /nextInvoiceNumber|LOCAL_COUNTER_KEY|makeLocalInvoiceNo/,
+  'Local invoice mode must also maintain a six-digit sequential counter');
 assert.match(invoice, /const LOGO_STORAGE_KEY = "spk_generator_logos_v1"/,
   'Invoice must reuse the logo slots managed by the SPK module');
 assert.match(html, /id="invLogoSelect"/, 'Invoice must provide a selector for SPK logos');
@@ -82,6 +88,10 @@ assert.match(css, /body:not\(\.accessory-mode\):not\(\.delivery-mode\):not\(\.in
 assert.match(css, /body\.invoice-mode \.app,[\s\S]*?body\.invoice-mode #spk,[\s\S]*?\{\s*display:\s*none !important;\s*visibility:\s*hidden !important;/,
   'Invoice print must explicitly suppress the application and production SPK document');
 assert.match(invoice, /grand_total/);
+assert.match(css, /@page invoice-a4 \{ size:A4 landscape; margin:0; \}/,
+  'Invoice must print on A4 landscape pages');
+assert.match(css, /body\.invoice-mode \.invoice-page-frame[\s\S]*?width:297mm !important;[\s\S]*?height:210mm !important;/,
+  'Invoice print must fill one bordered A4 landscape page');
 assert.match(invoice, /window\.SpkInvoice = \{ importRecords, exportLocalRecords, refresh: loadRecords \}/);
 assert.ok(pkg.scripts?.check?.includes('node --check invoice.js'), 'The invoice module must be syntax-checked');
 const selectorIds = source => [...source.matchAll(/\$\(\s*["']#([\w-]+)["']\s*\)/g)].map(match => match[1]);
