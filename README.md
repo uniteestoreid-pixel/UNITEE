@@ -103,4 +103,4 @@ GitHub Actions menjalankan pemeriksaan lalu menerbitkan situs ke GitHub Pages se
 - Nomor pertama untuk workspace tanpa invoice bernomor baru adalah `100001`; setiap invoice baru mendapat urutan berikutnya.
 - Arsip invoice lama dipakai untuk menentukan urutan awal saat counter baru dibuat; invoice yang diarsipkan tetap dihitung agar nomor tidak terpakai ulang.
 - Mode lokal tanpa workspace menggunakan penghitung browser yang terpisah.
-- Dokumen invoice dicetak dalam orientasi A4 portrait (210 × 297 mm), dengan bingkai luar dan komposisi invoice yang sama.
+- Dokumen invoice dicetak dalam orientasi A4 portrait (210 × 297 mm); bingkai invoice hanya memenuhi bagian atas sekitar setengah halaman, sementara bagian bawah tetap kosong. Logo slot 2 adalah VENTURO dan slot 4 adalah FORME.
