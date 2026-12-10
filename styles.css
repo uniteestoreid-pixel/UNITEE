@@ -4297,3 +4297,37 @@ body.invoice-mode .header-actions > :not(#accountMenuBtn) { display:none !import
     visibility: visible !important;
   }
 }
+
+
+/* Invoice logo selection reuses the active SPK logo slots and keeps the chosen mark on its own document. */
+.invoice-logo-picker {
+  display:grid; gap:6px; max-width:100%; margin:0 0 16px;
+  color:#394653; font-size:11px; font-weight:700;
+}
+.invoice-logo-picker select {
+  width:100%; min-height:38px; padding:8px 10px;
+  border:1px solid var(--line-strong); border-radius:6px;
+  background:#fff; color:var(--ink); font-size:12px;
+}
+.invoice-logo-picker select:focus {
+  outline:0; border-color:var(--accent); box-shadow:0 0 0 3px rgb(21 94 239 / 12%);
+}
+.invoice-logo-picker small { color:var(--muted); font-size:10px; font-weight:500; }
+.invoice-company-brand {
+  display:flex; align-items:center; justify-content:center; min-width:0; min-height:38px;
+  padding:4px 10px; border-right:1.5px solid #111; overflow:hidden;
+}
+.invoice-company-brand img {
+  display:block; width:auto; max-width:100%; height:auto; max-height:58px; object-fit:contain;
+}
+.invoice-company-brand img[hidden] { display:none !important; }
+.invoice-company-brand span { color:#777; font-size:9px; font-weight:700; letter-spacing:.08em; }
+.invoice-company-brand span[hidden] { display:none !important; }
+@media print {
+  body.invoice-mode .invoice-logo-picker { display:none !important; }
+  body.invoice-mode .invoice-company-brand { min-height:10mm !important; }
+  body.invoice-mode .invoice-company-brand img {
+    max-width:100% !important; max-height:17mm !important; object-fit:contain !important;
+  }
+  body.invoice-mode .invoice-company-brand span { display:none !important; }
+}
