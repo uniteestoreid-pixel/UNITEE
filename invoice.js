@@ -3,10 +3,12 @@
 
   const TABLE = "design_invoice_records";
   const LOCAL_KEY = "unitee_design_invoice_records_v1";
+  const LOGO_STORAGE_KEY = "spk_generator_logos_v1";
+  const BRAND_BY_SLOT = { 1: "UNITEE", 2: "FORME", 3: "RYTMO", 4: "VENTURO" };
   const $ = selector => document.querySelector(selector);
   const state = {
     records: [], activeId: null, version: 0, workspaceId: null, userId: null,
-    saving: false, printing: false, loading: false
+    selectedLogoSnapshot: null, saving: false, printing: false, loading: false
   };
 
   function localDateIso() {
@@ -83,6 +85,113 @@
     return Boolean(window.SpkCloud?.isActive?.())
       && window.SpkCloud.getWorkspaceId?.() === context.workspaceId
       && window.SpkCloud.getUserId?.() === context.userId;
+  }
+
+  function getSpkLogos() {
+    try {
+      const list = JSON.parse(localStorage.getItem(LOGO_STORAGE_KEY) || "[]");
+      if (!Array.isArray(list)) return [];
+      return list.filter(logo => logo && typeof logo.id === "string" && (logo.active === true || logo.dataUrl || logo.storagePath))
+        .slice(0, 4)
+        .map((logo, index) => {
+          const slot = Number(logo.slot) || index + 1;
+          const rawLabel = String(logo.label || "").trim();
+          const genericLabel = !rawLabel || /^logo\\s*\\d*$/i.test(rawLabel);
+          return {
+            id: logo.id,
+            label: genericLabel ? (BRAND_BY_SLOT[slot] || "Logo " + slot) : rawLabel,
+            dataUrl: typeof logo.dataUrl === "string" ? logo.dataUrl : "",
+            storagePath: typeof logo.storagePath === "string" ? logo.storagePath : null,
+            version: Number(logo.version) || 1,
+            slot
+          };
+        });
+    } catch {
+      return [];
+    }
+  }
+  function selectedInvoiceLogo() {
+    return getSpkLogos().find(logo => logo.id === value("#invLogoSelect")) || null;
+  }
+  function logoSnapshot(logo) {
+    return logo ? {
+      id: logo.id, label: logo.label, dataUrl: logo.dataUrl || "",
+      storagePath: logo.storagePath || null, version: Number(logo.version) || 1, slot: Number(logo.slot) || null
+    } : null;
+  }
+  function renderLogoChoices(selectedId = value("#invLogoSelect"), savedSnapshot = state.selectedLogoSnapshot) {
+    const select = $("#invLogoSelect");
+    const logos = getSpkLogos();
+    select.replaceChildren();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Pilih logo seperti pada SPK";
+    select.append(placeholder);
+    logos.forEach(logo => {
+      const option = document.createElement("option");
+      option.value = logo.id;
+      option.textContent = logo.label;
+      select.append(option);
+    });
+    if (selectedId && !logos.some(logo => logo.id === selectedId) && savedSnapshot?.id === selectedId) {
+      const option = document.createElement("option");
+      option.value = savedSnapshot.id;
+      option.textContent = (savedSnapshot.label || "Logo tersimpan") + " (tersimpan di invoice)";
+      select.append(option);
+    }
+    select.value = selectedId || "";
+  }
+  function updateLogoPreview() {
+    const selected = state.selectedLogoSnapshot?.id
+      ? state.selectedLogoSnapshot
+      : selectedInvoiceLogo();
+    const image = $("#invPreviewLogo");
+    const fallback = $("#invPreviewLogoFallback");
+    if (selected?.dataUrl) {
+      image.src = selected.dataUrl;
+      image.alt = "Logo " + (selected.label || "perusahaan");
+      image.hidden = false;
+      fallback.hidden = true;
+    } else {
+      image.removeAttribute("src");
+      image.alt = "";
+      image.hidden = true;
+      fallback.hidden = false;
+    }
+  }
+  async function restoreLogoSnapshot(record) {
+    const localSnapshot = record.selected_logo_snapshot && typeof record.selected_logo_snapshot === "object"
+      ? { ...record.selected_logo_snapshot }
+      : null;
+    const id = localSnapshot?.id || record.selected_logo_id || null;
+    let snapshot = localSnapshot || (id ? {
+      id,
+      label: record.selected_logo_label || "",
+      dataUrl: "",
+      storagePath: record.selected_logo_storage_path || null,
+      slot: null
+    } : null);
+    if (snapshot && !snapshot.dataUrl) {
+      const current = getSpkLogos().find(logo => logo.id === snapshot.id);
+      if (current?.dataUrl) snapshot = { ...snapshot, dataUrl: current.dataUrl, storagePath: snapshot.storagePath || current.storagePath };
+    }
+    if (snapshot?.storagePath && !snapshot.dataUrl && window.SpkCloud?.isActive?.() && typeof window.SpkCloud.signPath === "function") {
+      try { snapshot.dataUrl = await window.SpkCloud.signPath(snapshot.storagePath); }
+      catch (error) { console.warn("Invoice logo could not be signed", error); }
+    }
+    state.selectedLogoSnapshot = snapshot;
+    renderLogoChoices(snapshot?.id || "", snapshot);
+    updateLogoPreview();
+  }
+  async function selectInvoiceLogo() {
+    const selected = selectedInvoiceLogo();
+    state.selectedLogoSnapshot = logoSnapshot(selected);
+    if (state.selectedLogoSnapshot?.storagePath && !state.selectedLogoSnapshot.dataUrl
+      && window.SpkCloud?.isActive?.() && typeof window.SpkCloud.signPath === "function") {
+      try { state.selectedLogoSnapshot.dataUrl = await window.SpkCloud.signPath(state.selectedLogoSnapshot.storagePath); }
+      catch (error) { status("Logo dipilih, tetapi gambarnya belum bisa dimuat. Muat ulang workspace lalu coba lagi.", true); }
+    }
+    updateLogoPreview();
   }
   function addItemRow(item = {}) {
     const row = document.createElement("div");
@@ -226,11 +335,14 @@
     text("#invoiceEditDp", money(totals.downPayment));
     text("#invoiceEditOutstanding", money(totals.outstanding));
     text("#invPreviewSignDate", formatDate(value("#invDate")) + " · Dibuat Oleh");
+    updateLogoPreview();
     renderPreviewRows(items);
   }
   function startNew(showMessage = true) {
     state.activeId = null;
     state.version = 0;
+    state.selectedLogoSnapshot = null;
+    renderLogoChoices("");
     $("#invNumber").value = makeInvoiceNo();
     $("#invDate").value = localDateIso();
     $("#invCustomer").value = "";
@@ -251,6 +363,8 @@
     if (!value("#invNumber")) throw new Error("Nomor invoice wajib diisi.");
     if (!value("#invDate")) throw new Error("Tanggal invoice wajib diisi.");
     if (!value("#invCustomer")) throw new Error("Nama customer wajib diisi.");
+    const selectedLogo = state.selectedLogoSnapshot?.id ? state.selectedLogoSnapshot : selectedInvoiceLogo();
+    if (!selectedLogo?.id) throw new Error("Pilih logo dari daftar logo SPK sebelum menyimpan atau mencetak invoice.");
     const items = readItems(true);
     const totals = calculate(items);
     if (![totals.subtotal, totals.discount, totals.grandTotal, totals.downPayment].every(Number.isSafeInteger)) {
@@ -293,6 +407,9 @@
       down_payment: totals.downPayment,
       notes: value("#invNotes"),
       bank_account: value("#invBank"),
+      selected_logo_id: selectedLogo?.id || null,
+      selected_logo_label: selectedLogo?.label || "",
+      selected_logo_storage_path: selectedLogo?.storagePath || null,
       updated_at: new Date().toISOString()
     };
     if (context) {
@@ -316,7 +433,7 @@
     const token = makeId();
     state.loading = token;
     const result = await context.client.from(TABLE)
-      .select("id,workspace_id,invoice_no,version,invoice_date,payment_method,sales_person,customer_name,customer_phone,items,subtotal,discount,grand_total,down_payment,notes,bank_account,created_at,updated_at,deleted_at")
+      .select("id,workspace_id,invoice_no,version,invoice_date,payment_method,sales_person,customer_name,customer_phone,items,subtotal,discount,grand_total,down_payment,notes,bank_account,selected_logo_id,selected_logo_label,selected_logo_storage_path,created_at,updated_at,deleted_at")
       .eq("workspace_id", context.workspaceId)
       .is("deleted_at", null)
       .order("updated_at", { ascending: false })
@@ -368,7 +485,7 @@
       target.append(row);
     });
   }
-  function fillRecord(record) {
+  async function fillRecord(record) {
     startNew(false);
     state.activeId = record.id;
     state.version = Number(record.version) || 1;
@@ -387,6 +504,7 @@
       description: item.description, quantity: item.quantity, unit: item.unit, unit_price: item.unit_price
     }));
     $("#invoiceSaveBtn").textContent = "Perbarui Invoice";
+    await restoreLogoSnapshot(record);
     updatePreview();
     status((record.invoice_no || "Invoice") + " dibuka. Perubahan masuk ke arsip setelah disimpan.");
   }
@@ -396,7 +514,7 @@
     if (!context) {
       const record = state.records.find(item => item.id === id);
       if (!record) return status("Invoice tidak ditemukan.", true);
-      fillRecord(record);
+      await fillRecord(record);
       return;
     }
     status("Membuka invoice…");
@@ -405,7 +523,7 @@
     if (result.error) return status(result.error.message || "Invoice gagal dibuka.", true);
     if (!result.data) return status("Invoice tidak ditemukan atau sudah diarsipkan.", true);
     if (!contextStillMatches(context)) return status("Workspace berubah. Pilih workspace kembali sebelum membuka invoice.", true);
-    fillRecord(result.data);
+    await fillRecord(result.data);
   }
   async function saveRecord() {
     if (state.saving || state.printing) return;
@@ -438,7 +556,7 @@
         if (result.error) throw result.error;
         if (!result.data) throw new Error("Invoice berubah di sesi lain. Muat ulang arsip lalu buka kembali sebelum menyimpan.");
         if (!contextStillMatches(context)) throw new Error("Workspace berubah saat invoice disimpan. Buka kembali invoice di workspace aktif.");
-        fillRecord(result.data);
+        await fillRecord(result.data);
         await loadRecords();
         status(result.data.invoice_no + " berhasil disimpan ke arsip workspace.");
       } else {
@@ -447,6 +565,7 @@
         const existingIndex = rows.findIndex(row => row.id === state.activeId);
         const record = {
           ...data,
+          selected_logo_snapshot: logoSnapshot(state.selectedLogoSnapshot || selectedInvoiceLogo()),
           id: state.activeId || makeId(),
           version: state.version + 1,
           created_at: existingIndex >= 0 ? rows[existingIndex].created_at : now,
@@ -456,7 +575,7 @@
         if (existingIndex >= 0) rows[existingIndex] = record;
         else rows.unshift(record);
         saveLocalRecords(rows);
-        fillRecord(record);
+        await fillRecord(record);
         state.records = rows;
         renderHistory();
         status(record.invoice_no + " berhasil disimpan di browser ini. Gunakan login workspace untuk arsip bersama.");
@@ -548,6 +667,7 @@
     });
     $("#invoiceEditor").addEventListener("input", updatePreview);
     $("#invoiceEditor").addEventListener("change", updatePreview);
+    $("#invLogoSelect").addEventListener("change", () => { void selectInvoiceLogo(); });
     $("#invoiceAddItemBtn").addEventListener("click", () => {
       if ($("#invoiceItemRows").children.length >= 30) return status("Maksimal 30 item invoice.", true);
       addItemRow();
@@ -615,6 +735,9 @@
           subtotal, discount, grand_total: grandTotal, down_payment: downPayment,
           notes: String(row.notes || "").slice(0, 5000),
           bank_account: String(row.bank_account || "").slice(0, 300),
+          selected_logo_id: row.selected_logo_id || row.selected_logo_snapshot?.id || null,
+          selected_logo_label: String(row.selected_logo_label || row.selected_logo_snapshot?.label || "").slice(0, 40),
+          selected_logo_storage_path: row.selected_logo_storage_path || row.selected_logo_snapshot?.storagePath || null,
           created_by: context.userId,
           deleted_at: row.deleted_at || null
         };
@@ -637,6 +760,10 @@
   startNew(false);
   loadRecords().catch(error => status(error.message || "Arsip invoice gagal dimuat.", true));
   window.addEventListener("spkcloud:loaded", () => {
+    const selectedId = state.selectedLogoSnapshot?.id || value("#invLogoSelect");
+    renderLogoChoices(selectedId);
+    if (selectedId) void selectInvoiceLogo();
+    else updateLogoPreview();
     loadRecords().catch(error => status(error.message || "Arsip invoice gagal dimuat.", true));
   });
   window.SpkInvoice = { importRecords, exportLocalRecords, refresh: loadRecords };
