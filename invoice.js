@@ -147,15 +147,17 @@
       if (!description && rawPrice === "") return;
       const quantity = rawQty === "" ? 0 : Number(rawQty);
       const unitPrice = rawPrice === "" ? 0 : Number(rawPrice);
+      const lineTotal = quantity * unitPrice;
       if (shouldValidate) {
         if (!description) throw new Error("Nama layanan / desain pada item " + (index + 1) + " wajib diisi.");
         if (!Number.isSafeInteger(quantity) || quantity < 1) throw new Error("Qty item " + (index + 1) + " harus angka bulat minimal 1.");
         if (!Number.isSafeInteger(unitPrice) || unitPrice < 0) throw new Error("Harga item " + (index + 1) + " harus angka bulat dan tidak boleh negatif.");
+        if (!Number.isSafeInteger(lineTotal)) throw new Error("Total harga item " + (index + 1) + " terlalu besar.");
       }
       items.push({
         description, quantity, unit,
         unit_price: unitPrice,
-        line_total: Number.isSafeInteger(quantity * unitPrice) ? quantity * unitPrice : 0
+        line_total: Number.isSafeInteger(lineTotal) ? lineTotal : 0
       });
     });
     if (shouldValidate && (!items.length || items.length > 30)) throw new Error("Isi minimal satu item dan maksimal 30 item invoice.");
@@ -553,11 +555,47 @@
   async function importRecords(rows) {
     if (!Array.isArray(rows) || !rows.length) return { added: 0, skipped: 0 };
     const context = getContext();
-    if (!context) return { added: 0, skipped: rows.length };
     let added = 0, skipped = 0;
+    if (!context) {
+      const existing = localRecords();
+      const numbers = new Set(existing.map(row => String(row.invoice_no)));
+      for (const row of rows) {
+        if (!row || !row.invoice_no || !row.customer_name || !Array.isArray(row.items) || numbers.has(String(row.invoice_no))) {
+          skipped++; continue;
+        }
+        const subtotal = Number(row.subtotal) || 0;
+        const discount = Number(row.discount) || 0;
+        const grandTotal = Number(row.grand_total);
+        const downPayment = Number(row.down_payment) || 0;
+        if (![subtotal, discount, grandTotal, downPayment].every(Number.isSafeInteger)
+          || discount > subtotal || grandTotal !== Math.max(0, subtotal - discount)
+          || downPayment > grandTotal) { skipped++; continue; }
+        const copy = {
+          ...row, id: makeId(), version: 1,
+          invoice_no: String(row.invoice_no).slice(0, 64),
+          customer_name: String(row.customer_name).slice(0, 200),
+          items: row.items.slice(0, 30),
+          created_at: new Date().toISOString(), updated_at: new Date().toISOString(), deleted_at: null
+        };
+        existing.unshift(copy);
+        numbers.add(copy.invoice_no);
+        added++;
+      }
+      saveLocalRecords(existing);
+      state.records = existing;
+      renderHistory();
+      return { added, skipped };
+    }
     for (const row of rows) {
       if (!row || !row.invoice_no || !row.customer_name || !Array.isArray(row.items)) { skipped++; continue; }
       try {
+        const subtotal = Number(row.subtotal) || 0;
+        const discount = Number(row.discount) || 0;
+        const grandTotal = Number(row.grand_total);
+        const downPayment = Number(row.down_payment) || 0;
+        if (![subtotal, discount, grandTotal, downPayment].every(Number.isSafeInteger)
+          || discount > subtotal || grandTotal !== Math.max(0, subtotal - discount)
+          || downPayment > grandTotal) throw new Error("Nilai total invoice tidak valid.");
         const copy = {
           workspace_id: context.workspaceId,
           invoice_no: String(row.invoice_no).slice(0, 64),
@@ -568,10 +606,7 @@
           customer_name: String(row.customer_name).slice(0, 200),
           customer_phone: String(row.customer_phone || "").slice(0, 80),
           items: row.items.slice(0, 30),
-          subtotal: Number(row.subtotal) || 0,
-          discount: Number(row.discount) || 0,
-          grand_total: Number(row.grand_total) || 0,
-          down_payment: Number(row.down_payment) || 0,
+          subtotal, discount, grand_total: grandTotal, down_payment: downPayment,
           notes: String(row.notes || "").slice(0, 5000),
           bank_account: String(row.bank_account || "").slice(0, 300),
           created_by: context.userId,
@@ -585,6 +620,12 @@
     await loadRecords();
     return { added, skipped };
   }
+  function exportLocalRecords() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch { return []; }
+  }
 
   bind();
   startNew(false);
@@ -592,5 +633,5 @@
   window.addEventListener("spkcloud:loaded", () => {
     loadRecords().catch(error => status(error.message || "Arsip invoice gagal dimuat.", true));
   });
-  window.SpkInvoice = { importRecords, refresh: loadRecords };
+  window.SpkInvoice = { importRecords, exportLocalRecords, refresh: loadRecords };
 })();
