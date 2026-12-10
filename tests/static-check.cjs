@@ -66,8 +66,8 @@ assert.match(css, /@page invoice-a4\s*\{\s*size:\s*210mm 297mm;/,
   'Invoice print page must use exact A4 portrait dimensions');
 assert.match(css, /body\.invoice-mode #invoiceDocument[\s\S]*?width:\s*210mm !important;/,
   'Invoice document must use full A4 portrait width');
-assert.doesNotMatch(css, /@page invoice-a4\s*\{\s*size:\s*297mm 210mm/,
-  'Invoice named page must not remain in landscape orientation');
+assert.match(css, /@page invoice-a4\s*\{\s*size:\s*210mm 297mm;\s*margin:\s*0;\s*\}/,
+  'Final invoice page rule must override earlier settings with A4 portrait');
 assert.match(html, /A4 · Portrait/, 'Invoice preview must identify the portrait page orientation');
 assert.match(invoice, /const TABLE = "design_invoice_records"/);
 assert.match(invoiceNumberMigration, /create table if not exists public\.design_invoice_number_counters/,
