@@ -450,10 +450,10 @@
       <section class="invoice-editor-card" id="invoiceEditor" aria-label="Form invoice pemesanan desain">
         <div class="invoice-card-head">
           <div><p class="eyebrow">FORMULIR</p><h2>Identitas invoice</h2></div>
-          <span class="invoice-number" id="invNumber">UCA/DSN/00000000/0001</span>
+          <span class="invoice-number">Nomor invoice dapat disesuaikan</span>
         </div>
         <div class="invoice-form-grid">
-          <label>Nomor invoice<input id="invNumberInputMirror" hidden aria-hidden="true"><small class="invoice-hint">Nomor tercantum di dokumen</small></label>
+          <label>Nomor invoice<input id="invNumber" maxlength="64" placeholder="Nomor invoice"></label>
           <label>Tanggal invoice<input id="invDate" type="date"></label>
           <label>Metode pembayaran<input id="invPayment" maxlength="80" placeholder="Transfer bank / tunai"></label>
           <label>Sales / admin<input id="invSales" maxlength="160" placeholder="Nama sales"></label>
