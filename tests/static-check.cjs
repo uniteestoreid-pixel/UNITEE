@@ -60,7 +60,13 @@ assert.match(html, /id="deliveryPage"/);
 assert.match(html, /src="delivery\.js/);
 assert.match(html, /src="accessories\.js"/);
 assert.ok(html.includes('src="invoice.js?v=20261210-design-invoice-sequence-v1"'), 'Invoice module must use the current cache version');
-assert.ok(html.includes('href="styles.css?v=20261210-invoice-landscape-v1"'), 'Invoice layout stylesheet must use the current cache version');
+assert.ok(html.includes('href="styles.css?v=20261210-invoice-landscape-v2"'), 'Invoice layout stylesheet must use the current cache version');
+assert.match(css, /@page invoice-a4\s*\{\s*size:\s*297mm 210mm;/,
+  'Invoice print page must use exact A4 landscape dimensions');
+assert.match(css, /body\.invoice-mode #invoiceDocument\s*\{[\s\S]*?width:\s*297mm !important;/,
+  'Invoice document must expand to full A4 landscape width');
+assert.doesNotMatch(css, /@page invoice-a4\s*\{\s*size:\s*A4 portrait/,
+  'Invoice named page must not remain in portrait orientation');
 assert.match(html, /A4 · Landscape/, 'Invoice preview must identify the landscape page orientation');
 assert.match(invoice, /const TABLE = "design_invoice_records"/);
 assert.match(invoiceNumberMigration, /create table if not exists public\.design_invoice_number_counters/,
