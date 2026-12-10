@@ -199,7 +199,6 @@
     const fields = [
       { key: "description", type: "text", placeholder: "Nama layanan / desain", value: item.description || "" },
       { key: "quantity", type: "number", placeholder: "1", min: "1", value: item.quantity == null ? "1" : String(item.quantity) },
-      { key: "unit", type: "text", placeholder: "Desain", value: item.unit || "Desain" },
       { key: "unit_price", type: "number", placeholder: "Harga", min: "0", value: item.unit_price == null ? "" : String(item.unit_price) }
     ];
     fields.forEach(field => {
@@ -224,7 +223,6 @@
       if ($("#invoiceItemRows").children.length <= 1) {
         row.querySelector('[data-invoice-field="description"]').value = "";
         row.querySelector('[data-invoice-field="quantity"]').value = "1";
-        row.querySelector('[data-invoice-field="unit"]').value = "Desain";
         row.querySelector('[data-invoice-field="unit_price"]').value = "";
       } else row.remove();
       renumberItems();
@@ -252,7 +250,6 @@
       const description = get("description");
       const rawQty = get("quantity");
       const rawPrice = get("unit_price");
-      const unit = get("unit") || "Desain";
       if (!description && rawPrice === "") return;
       const quantity = rawQty === "" ? 0 : Number(rawQty);
       const unitPrice = rawPrice === "" ? 0 : Number(rawPrice);
@@ -264,7 +261,7 @@
         if (!Number.isSafeInteger(lineTotal)) throw new Error("Total harga item " + (index + 1) + " terlalu besar.");
       }
       items.push({
-        description, quantity, unit,
+        description, quantity,
         unit_price: unitPrice,
         line_total: Number.isSafeInteger(lineTotal) ? lineTotal : 0
       });
@@ -288,7 +285,7 @@
       const cells = [
         String(index + 1),
         item.description || "—",
-        (item.quantity || 0) + " " + (item.unit || "Desain"),
+        String(item.quantity || 0),
         money(item.unit_price || 0),
         money(item.line_total || 0)
       ];
@@ -375,7 +372,7 @@
     if ([totals.subtotal, totals.discount, totals.grandTotal, totals.downPayment].some(amount => amount > 9007199254740991)) {
       throw new Error("Nilai transaksi terlalu besar.");
     }
-    return { items, totals };
+    return { items, totals, selectedLogo };
   }
   function setBusy(busy) {
     $("#invoiceEditor").querySelectorAll("input, textarea, select, button").forEach(node => {
@@ -392,7 +389,7 @@
     $("#invoiceSaveBtn").disabled = busy;
     $("#invoiceRefreshBtn").disabled = busy;
   }
-  function payload(items, totals, context) {
+  function payload(items, totals, context, selectedLogo) {
     const data = {
       invoice_no: value("#invNumber"),
       invoice_date: value("#invDate"),
@@ -501,7 +498,7 @@
     $("#invBank").value = record.bank_account || "";
     $("#invoiceItemRows").replaceChildren();
     (Array.isArray(record.items) && record.items.length ? record.items : [{}]).forEach(item => addItemRow({
-      description: item.description, quantity: item.quantity, unit: item.unit, unit_price: item.unit_price
+      description: item.description, quantity: item.quantity, unit_price: item.unit_price
     }));
     $("#invoiceSaveBtn").textContent = "Perbarui Invoice";
     await restoreLogoSnapshot(record);
@@ -539,7 +536,7 @@
     const originalText = button.textContent;
     button.textContent = "Menyimpan…";
     try {
-      const data = payload(validated.items, validated.totals, context);
+      const data = payload(validated.items, validated.totals, context, validated.selectedLogo);
       if (context) {
         let result;
         if (state.activeId) {
@@ -737,7 +734,12 @@
           ...row, id: makeId(), version: 1,
           invoice_no: String(row.invoice_no).slice(0, 64),
           customer_name: String(row.customer_name).slice(0, 200),
-          items: row.items.slice(0, 30),
+          items: row.items.slice(0, 30).map(item => ({
+            description: String(item.description || "").slice(0, 300),
+            quantity: Number(item.quantity) || 0,
+            unit_price: Number(item.unit_price) || 0,
+            line_total: Number(item.line_total) || 0
+          })),
           created_at: new Date().toISOString(), updated_at: new Date().toISOString(), deleted_at: null
         };
         existing.unshift(copy);
