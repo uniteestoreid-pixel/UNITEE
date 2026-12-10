@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql', 'supabase/migrations/20261209030515_enforce_advisory_lock_in_legacy_spk_saves.sql', 'supabase/migrations/20261209030900_export_workspace_spk_counters.sql']) {
+for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'invoice.js', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql', 'supabase/migrations/20261209030515_enforce_advisory_lock_in_legacy_spk_saves.sql', 'supabase/migrations/20261209030900_export_workspace_spk_counters.sql', 'supabase/migrations/20261210093000_add_design_order_invoice_module.sql']) {
   assert.ok(fs.existsSync(path.join(root, file)), 'Missing required file: ' + file);
 }
 
@@ -15,6 +15,7 @@ const script = read('script.js');
 const cloud = read('cloud.js');
 const accessories = read('accessories.js');
 const delivery = read('delivery.js');
+const invoice = read('invoice.js');
 const accessoryMigration = read('supabase/migrations/20261031111600_add_accessory_spk_module.sql');
 const deliveryMigration = read('supabase/migrations/20261111034000_add_delivery_note_module.sql');
 const deliveryLogoMigration = read('supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql');
@@ -55,9 +56,14 @@ assert.match(html, /id="deliveryPageTab"/);
 assert.match(html, /id="deliveryPage"/);
 assert.match(html, /src="delivery\.js/);
 assert.match(html, /src="accessories\.js"/);
+assert.match(html, /src="invoice\.js\?v=20261210-design-invoice-v1"/);
+assert.match(invoice, /const TABLE = "design_invoice_records"/);
+assert.match(invoice, /grand_total/);
+assert.match(invoice, /window\.SpkInvoice = \{ importRecords, exportLocalRecords, refresh: loadRecords \}/);
+assert.ok(pkg.scripts?.check?.includes('node --check invoice.js'), 'The invoice module must be syntax-checked');
 const selectorIds = source => [...source.matchAll(/\$\(\s*["']#([\w-]+)["']\s*\)/g)].map(match => match[1]);
 const availableIds = new Set(ids);
-const missingSelectors = [...new Set([...selectorIds(script), ...selectorIds(cloud), ...selectorIds(accessories), ...selectorIds(delivery)])]
+const missingSelectors = [...new Set([...selectorIds(script), ...selectorIds(cloud), ...selectorIds(accessories), ...selectorIds(delivery), ...selectorIds(invoice)])]
   .filter(id => !availableIds.has(id));
 assert.deepEqual(missingSelectors, [], 'JavaScript references HTML IDs that do not exist');
 
@@ -95,6 +101,12 @@ assert.match(cloud, /accessory_spk_records: accessoryRows/,
   'Backup must include accessory SPK records');
 assert.match(cloud, /delivery_note_records: deliveryRows/,
   'Backup must include delivery note records');
+assert.match(cloud, /design_invoice_records: invoiceRows/,
+  'Backup must include design invoice records');
+assert.match(cloud, /invoices: invoiceRows/,
+  'Backup must expose design invoices for restore');
+assert.match(cloud, /importRecords\(records, logos, invoices = \[\]\)/,
+  'Cloud import must restore design invoices alongside SPK data');
 assert.match(script, /exportFullWorkspaceBackup\(records, getLogos\(\)\)/,
   'Backup button must call the full-workspace export');
 
@@ -272,7 +284,7 @@ assert.match(accessoryMigration, /alter table public\.accessory_spk_records enab
 assert.match(accessoryMigration, /private\.is_workspace_member\(workspace_id\)/);
 assert.match(accessoryMigration, /revoke all on table public\.accessory_spk_records from public, anon/);
 assert.match(build, /'accessories\.js'/, 'GitHub Pages build must include the accessory module');
-for (const source of [html, script, cloud, accessories, config, build]) {
+for (const source of [html, script, cloud, accessories, delivery, invoice, config, build]) {
   assert.doesNotMatch(source, /service_role\s*[:=]\s*['"]|sb_secret_[A-Za-z0-9_-]+/i,
     'A server-only Supabase credential must never appear in client code');
 }
