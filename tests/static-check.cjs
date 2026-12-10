@@ -58,6 +58,12 @@ assert.match(html, /src="delivery\.js/);
 assert.match(html, /src="accessories\.js"/);
 assert.match(html, /src="invoice\.js\?v=20261210-design-invoice-v1"/);
 assert.match(invoice, /const TABLE = "design_invoice_records"/);
+assert.doesNotMatch(css, /body:not\(\.accessory-mode\):not\(\.delivery-mode\) \.app\s*\{/,
+  'Generic SPK print layout must not apply to invoice mode');
+assert.match(css, /body:not\(\.accessory-mode\):not\(\.delivery-mode\):not\(\.invoice-mode\) \.app\s*\{/,
+  'Generic SPK print layout must explicitly exclude invoice mode');
+assert.match(css, /body\.invoice-mode #spk\s*\{[^}]*display:\s*none !important;[^}]*visibility:\s*hidden !important;/s,
+  'Invoice print must explicitly suppress the production SPK document');
 assert.match(invoice, /grand_total/);
 assert.match(invoice, /window\.SpkInvoice = \{ importRecords, exportLocalRecords, refresh: loadRecords \}/);
 assert.ok(pkg.scripts?.check?.includes('node --check invoice.js'), 'The invoice module must be syntax-checked');
