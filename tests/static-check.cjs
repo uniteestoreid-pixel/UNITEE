@@ -56,7 +56,8 @@ assert.match(html, /id="deliveryPageTab"/);
 assert.match(html, /id="deliveryPage"/);
 assert.match(html, /src="delivery\.js/);
 assert.match(html, /src="accessories\.js"/);
-assert.ok(html.includes('src="invoice.js?v=20261210-design-invoice-logo-v1"'), 'Invoice module must use the current cache version');
+assert.ok(html.includes('src="invoice.js?v=20261210-design-invoice-layout-v2"'), 'Invoice module must use the current cache version');
+assert.ok(html.includes('href="styles.css?v=20261210-invoice-layout-v2"'), 'Invoice layout stylesheet must use the current cache version');
 assert.match(invoice, /const TABLE = "design_invoice_records"/);
 assert.match(invoice, /const LOGO_STORAGE_KEY = "spk_generator_logos_v1"/,
   'Invoice must reuse the logo slots managed by the SPK module');
