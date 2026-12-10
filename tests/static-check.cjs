@@ -67,6 +67,8 @@ assert.match(invoiceCounterFixMigration, /set last_seq = counter_row\.last_seq \
   'Counter upsert must increment through the target alias');
 assert.match(invoice, /client\.rpc\("next_design_invoice_number"/,
   'Invoice numbers must be reserved sequentially by the workspace database');
+assert.match(invoice, /String\(nextSequence\)\.padStart\(6, "0"\)/,
+  'Local invoice numbers must be padded to six digits');
 assert.match(invoice, /UCA\/\\d\{8\}\/\\d\{6\}/,
   'Invoice numbers must use UCA/date/six-digit format');
 assert.match(invoice, /nextInvoiceNumber|LOCAL_COUNTER_KEY|makeLocalInvoiceNo/,
