@@ -4,7 +4,7 @@
   const TABLE = "delivery_note_records";
   const $ = selector => document.querySelector(selector);
   const LOGO_STORAGE_KEY = "spk_generator_logos_v1";
-  const BRAND_BY_SLOT = { 1: "UNITEE", 2: "FORME", 3: "RYTMO", 4: "VENTURO" };
+  const BRAND_BY_SLOT = { 1: "UNITEE", 2: "VENTURO", 3: "RYTMO", 4: "FORME" };
   const state = {
     records: [], activeId: null, version: 0,
     currentWorkspaceId: null, currentUserId: null,
@@ -45,7 +45,8 @@
         .map((logo, index) => {
           const slot = Number(logo.slot) || index + 1;
           const rawLabel = String(logo.label || "").trim();
-          const genericLabel = !rawLabel || /^logo\s*\d*$/i.test(rawLabel);
+          const genericLabel = !rawLabel || /^logo\s*\d*$/i.test(rawLabel)
+            || ["UNITEE", "FORME", "RYTMO", "VENTURO"].includes(rawLabel.toUpperCase());
           return {
             id: logo.id,
             label: genericLabel ? (BRAND_BY_SLOT[slot] || "Logo " + slot) : rawLabel,
