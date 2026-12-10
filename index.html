@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f4f6f8">
   <title>SPK Generator</title>
-  <link rel="stylesheet" href="styles.css?v=20261210-invoice-print-fix-v1">
+  <link rel="stylesheet" href="styles.css?v=20261210-invoice-logo-v1">
 </head>
 <body>
   <header class="app-header">
@@ -452,6 +452,10 @@
           <div><p class="eyebrow">FORMULIR</p><h2>Identitas invoice</h2></div>
           <span class="invoice-number">Nomor invoice dapat disesuaikan</span>
         </div>
+        <label class="invoice-logo-picker">Logo invoice · pilihan logo SPK
+          <select id="invLogoSelect" aria-label="Pilih logo invoice dari logo SPK"><option value="">Pilih logo seperti pada SPK</option></select>
+          <small>Daftar logo mengikuti logo yang tersimpan pada modul SPK.</small>
+        </label>
         <div class="invoice-form-grid">
           <label>Nomor invoice<input id="invNumber" maxlength="64" placeholder="Nomor invoice"></label>
           <label>Tanggal invoice<input id="invDate" type="date"></label>
@@ -504,7 +508,10 @@
         <article id="invoiceDocument" class="invoice-document">
           <div class="invoice-page-frame">
             <header class="invoice-document-header">
-              <div class="invoice-company-name">UNITEE CUSTOM APPAREL</div>
+              <div class="invoice-company-brand">
+                <img id="invPreviewLogo" alt="Logo terpilih" hidden>
+                <span id="invPreviewLogoFallback">PILIH LOGO</span>
+              </div>
               <div class="invoice-document-type">INVOICE</div>
             </header>
             <div class="invoice-document-top">
@@ -570,7 +577,7 @@
   <script src="cloud.js?v=20261209-full-backup-v4" defer></script>
   <script src="accessories.js" defer></script>
   <script src="delivery.js?v=20261111" defer></script>
-  <script src="invoice.js?v=20261210-design-invoice-v1" defer></script>
+  <script src="invoice.js?v=20261210-design-invoice-logo-v1" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>
