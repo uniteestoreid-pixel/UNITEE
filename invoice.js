@@ -5,7 +5,7 @@
   const LOCAL_KEY = "unitee_design_invoice_records_v1";
   const LOCAL_COUNTER_KEY = "unitee_design_invoice_counter_v1";
   const LOGO_STORAGE_KEY = "spk_generator_logos_v1";
-  const BRAND_BY_SLOT = { 1: "UNITEE", 2: "FORME", 3: "RYTMO", 4: "VENTURO" };
+  const BRAND_BY_SLOT = { 1: "UNITEE", 2: "VENTURO", 3: "RYTMO", 4: "FORME" };
   const $ = selector => document.querySelector(selector);
   const state = {
     records: [], activeId: null, version: 0, workspaceId: null, userId: null,
@@ -117,7 +117,8 @@
         .map((logo, index) => {
           const slot = Number(logo.slot) || index + 1;
           const rawLabel = String(logo.label || "").trim();
-          const genericLabel = !rawLabel || /^logo\s*\d*$/i.test(rawLabel);
+          const genericLabel = !rawLabel || /^logo\s*\d*$/i.test(rawLabel)
+            || ["UNITEE", "FORME", "RYTMO", "VENTURO"].includes(rawLabel.toUpperCase());
           return {
             id: logo.id,
             label: genericLabel ? (BRAND_BY_SLOT[slot] || "Logo " + slot) : rawLabel,
@@ -192,6 +193,15 @@
       storagePath: record.selected_logo_storage_path || null,
       slot: null
     } : null);
+    if (snapshot) {
+      const idSlot = Number(String(snapshot.id || "").match(/(?:logo-)?([1-4])$/i)?.[1]) || null;
+      const slot = Number(snapshot.slot) || idSlot;
+      const label = String(snapshot.label || "").trim();
+      if (slot && (!label || /^logo\s*\d*$/i.test(label)
+        || ["UNITEE", "FORME", "RYTMO", "VENTURO"].includes(label.toUpperCase()))) {
+        snapshot = { ...snapshot, slot, label: BRAND_BY_SLOT[slot] || label };
+      }
+    }
     if (snapshot && !snapshot.dataUrl) {
       const current = getSpkLogos().find(logo => logo.id === snapshot.id);
       if (current?.dataUrl) snapshot = { ...snapshot, dataUrl: current.dataUrl, storagePath: snapshot.storagePath || current.storagePath };
