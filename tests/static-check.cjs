@@ -62,8 +62,8 @@ assert.doesNotMatch(css, /body:not\(\.accessory-mode\):not\(\.delivery-mode\) \.
   'Generic SPK print layout must not apply to invoice mode');
 assert.match(css, /body:not\(\.accessory-mode\):not\(\.delivery-mode\):not\(\.invoice-mode\) \.app\s*\{/,
   'Generic SPK print layout must explicitly exclude invoice mode');
-assert.match(css, /body\.invoice-mode #spk\s*\{[^}]*display:\s*none !important;[^}]*visibility:\s*hidden !important;/s,
-  'Invoice print must explicitly suppress the production SPK document');
+assert.match(css, /body\.invoice-mode \.app,[\s\S]*?body\.invoice-mode #spk,[\s\S]*?\{\s*display:\s*none !important;\s*visibility:\s*hidden !important;/,
+  'Invoice print must explicitly suppress the application and production SPK document');
 assert.match(invoice, /grand_total/);
 assert.match(invoice, /window\.SpkInvoice = \{ importRecords, exportLocalRecords, refresh: loadRecords \}/);
 assert.ok(pkg.scripts?.check?.includes('node --check invoice.js'), 'The invoice module must be syntax-checked');
