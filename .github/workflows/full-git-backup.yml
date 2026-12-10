@@ -1,0 +1,59 @@
+name: Full Git Backup
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/full-git-backup.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  full-git-backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch every branch and tag
+        run: |
+          git fetch origin '+refs/heads/*:refs/remotes/origin/*' --prune
+          git fetch origin --tags --force
+          git remote -v
+          git show-ref
+
+      - name: Create and verify complete Git bundle
+        run: |
+          mkdir -p backup-output
+          git bundle create backup-output/UNITEE-all-branches-and-history.bundle --all
+          git bundle verify backup-output/UNITEE-all-branches-and-history.bundle
+          git ls-remote --heads --tags origin > backup-output/remote-refs.txt
+          git log --all --date=iso-strict --format='%H%x09%P%x09%ad%x09%an%x09%s' > backup-output/commit-history.tsv
+          git branch -a > backup-output/branches.txt
+          git tag --list > backup-output/tags.txt
+          git rev-parse HEAD > backup-output/checked-out-commit.txt
+          {
+            echo "# UNITEE Git backup"
+            echo
+            echo "Created: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "Repository: uniteestoreid-pixel/UNITEE"
+            echo "Default branch: main"
+            echo "The .bundle file contains Git objects and refs reachable from fetched branches and tags."
+            echo "To restore: git clone UNITEE-all-branches-and-history.bundle UNITEE"
+          } > backup-output/README-RESTORE.md
+          cd backup-output
+          sha256sum * > SHA256SUMS.txt
+          cd ..
+
+      - name: Upload complete Git backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: UNITEE-Full-Git-Backup
+          path: backup-output/
+          if-no-files-found: error
+          retention-days: 90
