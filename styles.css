@@ -4500,3 +4500,6 @@ body.invoice-mode .header-actions > :not(#accountMenuBtn) { display:none !import
   body.invoice-mode .invoice-document-signatures { margin-top:auto !important; padding-top:14mm !important; font-size:9pt !important; }
   body.invoice-mode .invoice-sign-line { height:18mm !important; }
 }
+
+/* The full-height portrait invoice preview must remain visible and scrollable. */
+.invoice-preview-side { overflow:visible; }
