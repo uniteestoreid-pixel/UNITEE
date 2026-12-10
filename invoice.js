@@ -220,6 +220,12 @@
     text("#invPreviewWords", terbilang(totals.grandTotal));
     text("#invPreviewBank", value("#invBank"));
     $("#invPreviewNotes").textContent = value("#invNotes") || "—";
+    text("#invoiceEditSubtotal", money(totals.subtotal));
+    text("#invoiceEditDiscount", money(totals.discount));
+    text("#invoiceEditGrand", money(totals.grandTotal));
+    text("#invoiceEditDp", money(totals.downPayment));
+    text("#invoiceEditOutstanding", money(totals.outstanding));
+    text("#invPreviewSignDate", formatDate(value("#invDate")) + " · Dibuat Oleh");
     renderPreviewRows(items);
   }
   function startNew(showMessage = true) {
