@@ -1,0 +1,202 @@
+name: Full Supabase Backup
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/supabase-full-backup.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  supabase-backup:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: https://qiahijcbyzqvcadsacpx.supabase.co
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - name: Check required secret
+        shell: bash
+        run: |
+          if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::error::Add repository Actions secret SUPABASE_SERVICE_ROLE_KEY, then run this workflow again."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Export Supabase database and download every Storage object
+        shell: bash
+        run: |
+          mkdir -p backup-output/database backup-output/storage/spk-files backup-output/source
+          cat > backup.mjs <<'NODE'
+          import fs from "node:fs/promises";
+          import path from "node:path";
+          import crypto from "node:crypto";
+
+          const api = process.env.SUPABASE_URL.replace(/\\/$/, "");
+          const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+          const root = "backup-output";
+          const authHeaders = {
+            apikey: key,
+            authorization: "Bearer " + key
+          };
+
+          async function checkedJson(url, options = {}) {
+            const response = await fetch(url, options);
+            if (!response.ok) {
+              const detail = (await response.text()).slice(0, 2000);
+              throw new Error("HTTP " + response.status + " for " + url + ": " + detail);
+            }
+            return response.json();
+          }
+
+          const db = await checkedJson(api + "/rest/v1/rpc/unitee_backup_export_v2", {
+            method: "POST",
+            headers: { ...authHeaders, "content-type": "application/json" },
+            body: "{}"
+          });
+
+          if (!db.tables || !db.schema) throw new Error("Database export is missing its tables or schema metadata.");
+          const rowCounts = {};
+          for (const [name, rows] of Object.entries(db.tables)) {
+            if (!Array.isArray(rows)) throw new Error("Invalid table export: " + name);
+            rowCounts[name] = rows.length;
+          }
+          const totalRows = Object.values(rowCounts).reduce((sum, value) => sum + value, 0);
+
+          await fs.writeFile(
+            path.join(root, "database", "supabase-export.json"),
+            JSON.stringify(db, null, 2)
+          );
+          await fs.writeFile(
+            path.join(root, "database", "table-counts.json"),
+            JSON.stringify(rowCounts, null, 2)
+          );
+
+          const objects = (db.tables["storage.objects"] || []).filter(item => item.bucket_id === "spk-files");
+          const bucket = (db.tables["storage.buckets"] || []).find(item => item.id === "spk-files");
+          if (!bucket) throw new Error("Private Storage bucket spk-files is missing from database export.");
+
+          const files = [];
+          let downloadedBytes = 0;
+
+          for (let i = 0; i < objects.length; i += 4) {
+            const batch = objects.slice(i, i + 4);
+            const downloaded = await Promise.all(batch.map(async item => {
+              const rawName = String(item.name || "");
+              const segments = rawName.split("/");
+              if (!rawName || rawName.startsWith("/") || segments.some(segment => segment === ".." || segment === "")) {
+                throw new Error("Unsafe Storage object path: " + rawName);
+              }
+              const encoded = segments.map(encodeURIComponent).join("/");
+              const response = await fetch(api + "/storage/v1/object/authenticated/spk-files/" + encoded, {
+                headers: authHeaders
+              });
+              if (!response.ok) {
+                throw new Error("Cannot download Storage object " + rawName + ": HTTP " + response.status);
+              }
+              const bytes = Buffer.from(await response.arrayBuffer());
+              const expected = Number(item.metadata?.size || 0);
+              if (expected && bytes.length !== expected) {
+                throw new Error("Size mismatch for " + rawName + ": expected " + expected + ", got " + bytes.length);
+              }
+              const target = path.join(root, "storage", "spk-files", ...segments);
+              await fs.mkdir(path.dirname(target), { recursive: true });
+              await fs.writeFile(target, bytes);
+              const sha256 = crypto.createHash("sha256").update(bytes).digest("hex");
+              return {
+                name: rawName,
+                size: bytes.length,
+                sha256,
+                mime_type: item.metadata?.mimetype || null,
+                created_at: item.created_at || null
+              };
+            }));
+            for (const item of downloaded) {
+              files.push(item);
+              downloadedBytes += item.size;
+            }
+            console.log("Downloaded Storage objects: " + files.length + "/" + objects.length);
+          }
+
+          if (files.length !== objects.length) {
+            throw new Error("Storage object count mismatch: " + files.length + "/" + objects.length);
+          }
+
+          const manifest = {
+            backup_type: "UNITEE full Supabase logical database and Storage backup",
+            created_at: new Date().toISOString(),
+            project_ref: db.project_ref,
+            project_name: db.project_name,
+            server_version: db.server_version,
+            github_repository: "uniteestoreid-pixel/UNITEE",
+            github_commit: process.env.GITHUB_SHA,
+            database: {
+              exported_sources: rowCounts,
+              total_exported_rows: totalRows,
+              schema_metadata_sections: Object.keys(db.schema),
+              safe_auth_profiles: rowCounts["auth.users_safe"] || 0,
+              safe_auth_identities: rowCounts["auth.identities"] || 0,
+              excluded_secrets: db.auth_exclusions || []
+            },
+            storage: {
+              bucket: "spk-files",
+              private: bucket.public === false,
+              objects_expected: objects.length,
+              objects_downloaded: files.length,
+              expected_bytes: objects.reduce((sum, item) => sum + Number(item.metadata?.size || 0), 0),
+              downloaded_bytes: downloadedBytes,
+              files
+            }
+          };
+
+          if (manifest.storage.expected_bytes !== downloadedBytes) {
+            throw new Error(
+              "Storage total byte mismatch: expected " + manifest.storage.expected_bytes +
+              ", got " + downloadedBytes
+            );
+          }
+
+          await fs.writeFile(path.join(root, "manifest.json"), JSON.stringify(manifest, null, 2));
+          await fs.writeFile(path.join(root, "README-RESTORE.txt"),
+            "UNITEE SUPABASE BACKUP\n\n" +
+            "database/supabase-export.json contains application table rows, safe auth profile/identity data, migration records, Storage metadata, and schema/RLS/function/index/constraint/trigger/type metadata.\n" +
+            "storage/spk-files/ contains every original binary file from the private Storage bucket.\n" +
+            "Auth password hashes, live sessions, refresh tokens, recovery tokens, MFA secrets and Vault secrets are intentionally excluded. Restored users may need password resets.\n" +
+            "Check manifest.json and per-file SHA-256 values before restoring.\n"
+          );
+
+          console.log(JSON.stringify({
+            totalRows,
+            tables: Object.keys(rowCounts).length,
+            storageObjects: files.length,
+            storageBytes: downloadedBytes
+          }, null, 2));
+          NODE
+          node backup.mjs
+          git archive --format=tar HEAD | tar -xf - -C backup-output/source
+          cd backup-output
+          find . -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+          cd ..
+          zip -qr UNITEE-Supabase-Full-Backup.zip backup-output
+          unzip -t UNITEE-Supabase-Full-Backup.zip
+
+      - name: Upload complete Supabase backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: UNITEE-Supabase-Full-Backup
+          path: UNITEE-Supabase-Full-Backup.zip
+          if-no-files-found: error
+          retention-days: 90
