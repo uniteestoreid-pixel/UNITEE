@@ -30,6 +30,7 @@
     <button class="page-tab active" id="spkPageTab" type="button" role="tab" aria-selected="true">SPK Produksi · Jersey / Batik</button>
     <button class="page-tab" id="accessoryPageTab" type="button" role="tab" aria-selected="false">SPK Aksesoris UNITEE</button>
     <button class="page-tab" id="deliveryPageTab" type="button" role="tab" aria-selected="false">Surat Jalan</button>
+    <button class="page-tab" id="invoicePageTab" type="button" role="tab" aria-selected="false">Invoice Pemesanan Desain</button>
   </nav>
 
   <div class="mode-notice" id="modeNotice" role="status"><strong>Mode lokal:</strong> arsip tersimpan di browser ini. Konfigurasikan Supabase untuk login dan sinkronisasi multiuser.</div>
@@ -429,6 +430,139 @@
     </div>
   </section>
 
+  <section id="invoicePage" class="invoice-page" aria-label="Invoice pemesanan desain UNITEE" hidden>
+    <header class="invoice-page-head">
+      <div>
+        <p class="eyebrow">UNITEE · ADMINISTRASI PENJUALAN</p>
+        <h1>Invoice Pemesanan Desain</h1>
+        <p class="invoice-intro">Buat tagihan jasa desain jersey, logo tim, revisi, dan layanan desain custom. Hitungan total serta sisa pembayaran diperbarui otomatis.</p>
+      </div>
+      <div class="invoice-page-actions">
+        <button class="btn" id="invoiceNewBtn" type="button">Invoice Baru</button>
+        <button class="btn" id="invoiceRefreshBtn" type="button">Muat Ulang Arsip</button>
+        <button class="btn" id="invoicePrintBtn" type="button">Cetak / Simpan PDF</button>
+        <button class="btn primary" id="invoiceSaveBtn" type="button">Simpan Invoice</button>
+      </div>
+    </header>
+    <p id="invoiceStatus" class="invoice-status" role="status" aria-live="polite">Menyiapkan invoice pemesanan desain…</p>
+
+    <div class="invoice-layout">
+      <section class="invoice-editor-card" id="invoiceEditor" aria-label="Form invoice pemesanan desain">
+        <div class="invoice-card-head">
+          <div><p class="eyebrow">FORMULIR</p><h2>Identitas invoice</h2></div>
+          <span class="invoice-number" id="invNumber">UCA/DSN/00000000/0001</span>
+        </div>
+        <div class="invoice-form-grid">
+          <label>Nomor invoice<input id="invNumberInputMirror" hidden aria-hidden="true"><small class="invoice-hint">Nomor tercantum di dokumen</small></label>
+          <label>Tanggal invoice<input id="invDate" type="date"></label>
+          <label>Metode pembayaran<input id="invPayment" maxlength="80" placeholder="Transfer bank / tunai"></label>
+          <label>Sales / admin<input id="invSales" maxlength="160" placeholder="Nama sales"></label>
+          <label>Nama customer <span class="req">*</span><input id="invCustomer" maxlength="200" placeholder="Nama pemesan / perusahaan"></label>
+          <label>Nomor telepon<input id="invPhone" maxlength="80" placeholder="Nomor WhatsApp / telepon"></label>
+        </div>
+        <div class="invoice-section-head">
+          <div><p class="eyebrow">TAGIHAN</p><h2>Rincian layanan / desain</h2></div>
+          <span id="invoiceItemCount" class="invoice-item-count">3 baris</span>
+        </div>
+        <div class="invoice-item-head">
+          <span>Layanan / desain</span><span>Qty</span><span>Satuan</span><span>Harga (Rp)</span><span></span>
+        </div>
+        <div id="invoiceItemRows" class="invoice-item-rows"></div>
+        <button class="btn invoice-add-item" id="invoiceAddItemBtn" type="button">＋ Tambah layanan desain</button>
+
+        <div class="invoice-section-head">
+          <div><p class="eyebrow">PEMBAYARAN</p><h2>Ringkasan transaksi</h2></div>
+        </div>
+        <div class="invoice-payment-grid">
+          <label>Diskon (Rp)<input id="invDiscount" type="number" min="0" step="1" value="0" inputmode="numeric"></label>
+          <label>Uang muka / DP (Rp)<input id="invDownPayment" type="number" min="0" step="1" value="0" inputmode="numeric"></label>
+        </div>
+        <div class="invoice-editor-totals">
+          <div><span>Subtotal</span><strong id="invoiceEditSubtotal">Rp 0</strong></div>
+          <div><span>Diskon</span><strong id="invoiceEditDiscount">Rp 0</strong></div>
+          <div class="grand"><span>Grand Total</span><strong id="invoiceEditGrand">Rp 0</strong></div>
+          <div><span>Uang Muka</span><strong id="invoiceEditDp">Rp 0</strong></div>
+          <div class="outstanding"><span>Sisa Pembayaran</span><strong id="invoiceEditOutstanding">Rp 0</strong></div>
+        </div>
+        <label class="invoice-field-block">Catatan invoice<textarea id="invNotes" maxlength="5000" rows="5" placeholder="Ketentuan pengerjaan, jumlah revisi, format file akhir, dan catatan lain…"></textarea></label>
+        <label class="invoice-field-block">Informasi rekening<input id="invBank" maxlength="300" placeholder="Nama bank, nomor rekening, dan pemilik rekening"></label>
+
+        <div class="invoice-history-card">
+          <div class="invoice-card-head">
+            <div><p class="eyebrow">ARSIP WORKSPACE</p><h2>Invoice Tersimpan</h2></div>
+            <span id="invoiceHistoryCount" class="invoice-item-count">0 invoice</span>
+          </div>
+          <div id="invoiceHistory" class="invoice-history"><div class="invoice-empty-state">Memuat arsip invoice…</div></div>
+        </div>
+      </section>
+
+      <aside class="invoice-preview-side">
+        <div class="invoice-preview-toolbar">
+          <div><p class="eyebrow">DOKUMEN</p><h2>Pratinjau Invoice</h2></div>
+          <span>A4 · Portrait</span>
+        </div>
+        <article id="invoiceDocument" class="invoice-document">
+          <div class="invoice-page-frame">
+            <header class="invoice-document-header">
+              <div class="invoice-company-name">UNITEE CUSTOM APPAREL</div>
+              <div class="invoice-document-type">INVOICE</div>
+            </header>
+            <div class="invoice-document-top">
+              <div class="invoice-identifiers">
+                <div><strong>No</strong><span id="invPreviewNo">—</span></div>
+                <div><strong>Date</strong><span id="invPreviewDate">—</span></div>
+                <div><strong>Payment</strong><span id="invPreviewPayment">—</span></div>
+                <div><strong>Sales</strong><span id="invPreviewSales">—</span></div>
+              </div>
+              <div class="invoice-customer">
+                <strong>CUSTOMER</strong>
+                <em id="invPreviewCustomer">—</em>
+                <span id="invPreviewPhone">—</span>
+              </div>
+            </div>
+            <table class="invoice-print-table" aria-label="Rincian biaya pemesanan desain">
+              <colgroup><col class="inv-col-no"><col class="inv-col-name"><col class="inv-col-qty"><col class="inv-col-price"><col class="inv-col-total"></colgroup>
+              <thead><tr><th>No.</th><th>Nama Layanan / Desain</th><th>QTY</th><th>Harga</th><th>TOTAL</th></tr></thead>
+              <tbody id="invPreviewRows"></tbody>
+            </table>
+            <div class="invoice-lower">
+              <div class="invoice-left-column">
+                <div class="invoice-words-block">
+                  <strong>Terbilang</strong>
+                  <div id="invPreviewWords">Nol Rupiah</div>
+                </div>
+                <div class="invoice-notes-block">
+                  <strong>CATATAN</strong>
+                  <p id="invPreviewNotes">—</p>
+                </div>
+                <div class="invoice-bank-block" id="invPreviewBank">—</div>
+              </div>
+              <div class="invoice-totals-block">
+                <div><span>SUB TOTAL</span><b>Rp</b><strong id="invPreviewSubtotal">Rp 0</strong></div>
+                <div><span>DISKON</span><b>Rp</b><strong id="invPreviewDiscount">—</strong></div>
+                <div class="invoice-total-grand"><span>GRAND TOTAL</span><b>Rp</b><strong id="invPreviewGrandTotal">Rp 0</strong></div>
+                <div><span>UANG MUKA</span><b>Rp</b><strong id="invPreviewDownPayment">—</strong></div>
+                <div class="invoice-total-outstanding"><span>SISA PEMBAYARAN</span><b>Rp</b><strong id="invPreviewOutstanding">Rp 0</strong></div>
+              </div>
+            </div>
+            <footer class="invoice-document-signatures">
+              <div>
+                <span>Diterima Oleh</span>
+                <div class="invoice-sign-line"></div>
+                <small>( ........................................ )</small>
+              </div>
+              <div>
+                <span id="invPreviewSignDate">Dibuat Oleh</span>
+                <div class="invoice-sign-line"></div>
+                <small>( ........................................ )</small>
+              </div>
+            </footer>
+          </div>
+        </article>
+      </aside>
+    </div>
+  </section>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
@@ -436,6 +570,7 @@
   <script src="cloud.js?v=20261209-full-backup-v4" defer></script>
   <script src="accessories.js" defer></script>
   <script src="delivery.js?v=20261111" defer></script>
+  <script src="invoice.js?v=20261210-design-invoice-v1" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>
