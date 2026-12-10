@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'invoice.js', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql', 'supabase/migrations/20261209030515_enforce_advisory_lock_in_legacy_spk_saves.sql', 'supabase/migrations/20261209030900_export_workspace_spk_counters.sql', 'supabase/migrations/20261210093000_add_design_order_invoice_module.sql', 'supabase/migrations/20261210101000_add_design_invoice_logo_snapshot.sql', 'supabase/migrations/20261210103000_add_design_invoice_sequential_numbers.sql', 'supabase/migrations/20261210104000_fix_design_invoice_counter_upsert_alias.sql']) {
+for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'invoice.js', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql', 'supabase/migrations/20261209030515_enforce_advisory_lock_in_legacy_spk_saves.sql', 'supabase/migrations/20261209030900_export_workspace_spk_counters.sql', 'supabase/migrations/20261210093000_add_design_order_invoice_module.sql', 'supabase/migrations/20261210101000_add_design_invoice_logo_snapshot.sql', 'supabase/migrations/20261210103000_add_design_invoice_sequential_numbers.sql', 'supabase/migrations/20261210104000_fix_design_invoice_counter_upsert_alias.sql', 'supabase/migrations/20261210105000_seed_design_invoice_counter_from_legacy_records.sql']) {
   assert.ok(fs.existsSync(path.join(root, file)), 'Missing required file: ' + file);
 }
 
@@ -18,6 +18,7 @@ const delivery = read('delivery.js');
 const invoice = read('invoice.js');
 const invoiceNumberMigration = read('supabase/migrations/20261210103000_add_design_invoice_sequential_numbers.sql');
 const invoiceCounterFixMigration = read('supabase/migrations/20261210104000_fix_design_invoice_counter_upsert_alias.sql');
+const invoiceCounterSeedMigration = read('supabase/migrations/20261210105000_seed_design_invoice_counter_from_legacy_records.sql');
 const accessoryMigration = read('supabase/migrations/20261031111600_add_accessory_spk_module.sql');
 const deliveryMigration = read('supabase/migrations/20261111034000_add_delivery_note_module.sql');
 const deliveryLogoMigration = read('supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql');
@@ -69,8 +70,10 @@ assert.match(invoice, /client\.rpc\("next_design_invoice_number"/,
   'Invoice numbers must be reserved sequentially by the workspace database');
 assert.match(invoice, /String\(nextSequence\)\.padStart\(6, "0"\)/,
   'Local invoice numbers must be padded to six digits');
-assert.match(invoice, /UCA\/\\d\{8\}\/\\d\{6\}/,
+assert.ok(invoice.includes('if (!/^UCA\\/\\d{8}\\/\\d{6}$/.test(invoiceNo))'),
   'Invoice numbers must use UCA/date/six-digit format');
+assert.match(invoiceCounterSeedMigration, /100000 \+ \([\s\S]*?count\(\*\)::integer/,
+  'Initial counter must include legacy invoices in the sequence');
 assert.match(invoice, /nextInvoiceNumber|LOCAL_COUNTER_KEY|makeLocalInvoiceNo/,
   'Local invoice mode must also maintain a six-digit sequential counter');
 assert.match(invoice, /const LOGO_STORAGE_KEY = "spk_generator_logos_v1"/,
