@@ -81,6 +81,7 @@
     const current=state.stages.find(s=>s.stage_no===w.current_stage_no);
     const next=state.stages.find(s=>s.stage_no===w.current_stage_no+1);
     if(!current)return;
+    if(current.requires_approval && !confirm('Konfirmasi: tahap "'+current.stage_name+'" sudah diperiksa dan disetujui?')) return;
     const note=prompt('Catatan penyelesaian tahap "'+current.stage_name+'":','Diselesaikan');
     if(note===null)return;
     const db=client(), now=new Date().toISOString();
