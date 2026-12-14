@@ -124,7 +124,7 @@
     finally{btn.disabled=false;}
   }
   function showCreate() {
-    const unlinked=state.spks.filter(s=>!state.orders.some(o=>(o.order_spks||[]).some(x=>x.sp k_id===s.id)));
+    const unlinked=state.spks.filter(s=>!state.orders.some(o=>(o.order_spks||[]).some(x=>x.spk_id===s.id)));
     $("#kanbanSpkOptions").innerHTML=unlinked.map(s=>'<label class="kanban-spk-option"><input type="checkbox" name="spk" value="'+esc(s.id)+'"><span><strong>'+esc(s.spk_no)+'</strong><small>'+esc(s.customer)+' · '+esc(s.quantity)+' PCS · '+esc(s.order_name)+'</small></span></label>').join("")||'<p>Semua SPK aktif sudah terhubung atau belum ada SPK.</p>';
     $("#kanbanCreate").hidden=false;
   }
