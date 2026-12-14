@@ -232,26 +232,24 @@ begin
 end;
 $$;
 
--- Public RPC wrappers: invoker context, with all privileged work isolated in private functions.
+-- SECURITY DEFINER wrappers run as the trusted function owner. JWT auth.uid()
+-- remains available, while callers never receive EXECUTE on private helpers.
 create or replace function public.kanban_advance_order(p_order_id uuid,p_note text default '',p_approved boolean default false)
-returns jsonb language sql security invoker set search_path = ''
+returns jsonb language sql security definer set search_path = ''
 as $$ select private.kanban_advance_order(p_order_id,p_note,p_approved); $$;
 
 create or replace function public.kanban_set_hold(p_order_id uuid,p_hold boolean,p_reason text default '')
-returns jsonb language sql security invoker set search_path = ''
+returns jsonb language sql security definer set search_path = ''
 as $$ select private.kanban_set_hold(p_order_id,p_hold,p_reason); $$;
 
 create or replace function public.kanban_assign_pic(p_order_id uuid,p_pic text)
-returns jsonb language sql security invoker set search_path = ''
+returns jsonb language sql security definer set search_path = ''
 as $$ select private.kanban_assign_pic(p_order_id,p_pic); $$;
 
-grant usage on schema private to authenticated;
-revoke all on function private.kanban_advance_order(uuid,text,boolean) from public,anon;
-revoke all on function private.kanban_set_hold(uuid,boolean,text) from public,anon;
-revoke all on function private.kanban_assign_pic(uuid,text) from public,anon;
-grant execute on function private.kanban_advance_order(uuid,text,boolean) to authenticated;
-grant execute on function private.kanban_set_hold(uuid,boolean,text) to authenticated;
-grant execute on function private.kanban_assign_pic(uuid,text) to authenticated;
+-- Private helpers are callable only by their owner, not by API roles.
+revoke all on function private.kanban_advance_order(uuid,text,boolean) from public,anon,authenticated;
+revoke all on function private.kanban_set_hold(uuid,boolean,text) from public,anon,authenticated;
+revoke all on function private.kanban_assign_pic(uuid,text) from public,anon,authenticated;
 
 revoke all on function public.kanban_advance_order(uuid,text,boolean) from public,anon;
 revoke all on function public.kanban_set_hold(uuid,boolean,text) from public,anon;
@@ -260,6 +258,6 @@ grant execute on function public.kanban_advance_order(uuid,text,boolean) to auth
 grant execute on function public.kanban_set_hold(uuid,boolean,text) to authenticated;
 grant execute on function public.kanban_assign_pic(uuid,text) to authenticated;
 
--- Direct writes are disabled; order creation remains supported by the secured trigger above.
-revoke insert,update,delete on public.order_workflows from anon,authenticated;
-revoke insert,update,delete on public.order_stage_records from anon,authenticated;
+-- Direct writes and truncation are disabled; order creation remains supported by the secured trigger above.
+revoke insert,update,delete,truncate on public.order_workflows from anon,authenticated;
+revoke insert,update,delete,truncate on public.order_stage_records from anon,authenticated;
