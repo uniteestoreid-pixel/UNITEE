@@ -133,7 +133,7 @@ const accessoriesIndex = html.indexOf('src="accessories.js"');
 const scriptIndex = html.indexOf('src="script.js"');
 assert.ok(configIndex >= 0 && configIndex < cloudIndex && cloudIndex < accessoriesIndex && accessoriesIndex < scriptIndex,
   'Client scripts must load in config.js -> cloud.js -> accessories.js -> script.js order');
-assert.match(html, /src="cloud\.js\?v=20261209-full-backup-v4"/,
+assert.match(html, /src="cloud\.js\?v=20261214-cloud-no-session-init-v1"/,
   'Full workspace backup must use a fresh cloud.js cache version');
 assert.match(cloud, /async function exportFullWorkspaceBackup\(records, logos\)/,
   'Full workspace JSON backup must export database tables and Storage files');
