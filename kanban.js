@@ -79,28 +79,25 @@
   async function advance(id) {
     const o=state.orders.find(x=>x.id===id), w=o?.order_workflows?.[0]; if(!o||!w)return;
     const current=state.stages.find(s=>s.stage_no===w.current_stage_no);
-    const next=state.stages.find(s=>s.stage_no===w.current_stage_no+1);
     if(!current)return;
-    if(current.requires_approval && !confirm('Konfirmasi: tahap "'+current.stage_name+'" sudah diperiksa dan disetujui?')) return;
+    const approved=current.requires_approval ? confirm('Konfirmasi: tahap "'+current.stage_name+'" sudah diperiksa dan disetujui?') : false;
+    if(current.requires_approval && !approved)return;
     const note=prompt('Catatan penyelesaian tahap "'+current.stage_name+'":','Diselesaikan');
     if(note===null)return;
-    const db=client(), now=new Date().toISOString();
-    const {error:stageErr}=await db.from("order_stage_records").update({status:current.requires_approval?"approved":"completed",notes:note,approved_at:current.requires_approval?now:null,completed_at:now,updated_at:now}).eq("order_id",id).eq("stage_no",current.stage_no);
-    if(stageErr)throw stageErr;
-    const final=!next;
-    const {error}=await db.from("order_workflows").update({current_stage_no:next?.stage_no||current.stage_no,status:final?"completed":"active",completed_at:final?now:null}).eq("order_id",id);
+    const {error}=await client().rpc("kanban_advance_order",{
+      p_order_id:id,p_note:note,p_approved:approved
+    });
     if(error)throw error;
-    await db.from("workflow_activity_logs").insert({workspace_id:workspace(),order_id:id,from_stage_no:current.stage_no,to_stage_no:next?.stage_no||current.stage_no,action:"stage_completed",note,pic:w.assigned_pic||current.default_pic});
     await load();
   }
   async function hold(id,resume=false) {
-    const o=state.orders.find(x=>x.id===id), w=o?.order_workflows?.[0]; if(!w)return;
     const reason=resume?"":prompt("Tuliskan alasan HOLD:","");
     if(reason===null)return;
     if(!resume&&!reason.trim()) { alert("Alasan HOLD wajib diisi."); return; }
-    const {error}=await client().from("order_workflows").update({status:resume?"active":"hold",hold_reason:reason}).eq("order_id",id);
+    const {error}=await client().rpc("kanban_set_hold",{
+      p_order_id:id,p_hold:!resume,p_reason:reason
+    });
     if(error)throw error;
-    await client().from("workflow_activity_logs").insert({workspace_id:workspace(),order_id:id,from_stage_no:w.current_stage_no,to_stage_no:w.current_stage_no,action:resume?"hold_resumed":"order_hold",note:resume?"Order dilanjutkan":reason,pic:w.assigned_pic||""});
     await load();
   }
   async function createOrder(event) {
