@@ -111,7 +111,7 @@
     if(!current)return;
     if(current.requires_approval) {
       const latestApproval=[...state.comments].filter(x=>x.order_id===id&&Number(x.stage_no)===Number(w.current_stage_no)).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
-      if(!latestApproval || !/^APPROVED\\b/i.test(latestApproval.body.trim())) {
+      if(!latestApproval || !/^APPROVED\b/i.test(latestApproval.body.trim())) {
         alert('Tahap ini menunggu komentar persetujuan. Buka Detail kartu lalu tulis komentar yang diawali kata APPROVED.');
         openDetail(id); return;
       }
