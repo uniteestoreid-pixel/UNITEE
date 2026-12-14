@@ -758,6 +758,35 @@
       readChildRows("spk_design_files", spkIds)
     ]);
 
+    // Include Kanban orders and their related workflow data in the same workspace backup.
+    // Child tables are fetched by the parent IDs to avoid relying on implicit joins.
+    async function readRowsByIds(table, column, ids) {
+      const rows = [];
+      for (let start = 0; start < ids.length; start += 100) {
+        const batch = ids.slice(start, start + 100);
+        for (let offset = 0; ; offset += pageSize) {
+          const { data, error } = await context.client.from(table).select("*")
+            .in(column, batch)
+            .range(offset, offset + pageSize - 1);
+          if (error) throw new Error(`Gagal mengekspor tabel ${table}: ${error.message || error}`);
+          assertWorkspaceContext(context);
+          rows.push(...(data || []));
+          if (!data || data.length < pageSize) break;
+        }
+      }
+      return rows;
+    }
+
+    const orderRows = await readPaged("orders", [["workspace_id", context.workspaceId]], "created_at");
+    const orderIds = orderRows.map(row => row.id);
+    const [orderSpkRows, orderWorkflowRows, orderStageRows, workflowLogRows, workflowStageRows] = await Promise.all([
+      readRowsByIds("order_spks", "order_id", orderIds),
+      readRowsByIds("order_workflows", "order_id", orderIds),
+      readRowsByIds("order_stage_records", "order_id", orderIds),
+      readPaged("workflow_activity_logs", [["workspace_id", context.workspaceId]], "created_at"),
+      readPaged("workflow_stages", [], "stage_no")
+    ]);
+
     // Walk only this workspace's Storage prefix. Folder entries have id === null.
     const pendingFolders = [context.workspaceId];
     const seenFolders = new Set(pendingFolders);
@@ -836,7 +865,13 @@
       spk_number_counters: counterRows,
       accessory_spk_records: accessoryRows,
       delivery_note_records: deliveryRows,
-      design_invoice_records: invoiceRows
+      design_invoice_records: invoiceRows,
+      orders: orderRows,
+      order_spks: orderSpkRows,
+      order_workflows: orderWorkflowRows,
+      order_stage_records: orderStageRows,
+      workflow_activity_logs: workflowLogRows,
+      workflow_stages: workflowStageRows
     };
     return {
       format: "spk-generator-backup",
