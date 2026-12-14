@@ -101,12 +101,19 @@
     const o=state.orders.find(x=>x.id===id), w=o?.order_workflows?.[0]; if(!o||!w)return;
     const current=state.stages.find(s=>s.stage_no===w.current_stage_no);
     if(!current)return;
-    const approved=current.requires_approval ? confirm('APPROVAL MANUAL\n\nApakah tahap "'+current.stage_name+'" sudah diperiksa dan benar-benar DISETUJUI?\n\nPilih OK untuk menyetujui dan melanjutkan Order. Pilih Batal untuk menahan Order di tahap ini.') : false;
-    if(current.requires_approval && !approved)return;
-    const note=prompt((current.requires_approval?'Catatan persetujuan manual tahap ':'Catatan penyelesaian tahap ')+'"'+current.stage_name+'":',current.requires_approval?'Disetujui':'Diselesaikan');
+    if(current.requires_approval) {
+      const latestApproval=[...state.comments].filter(x=>x.order_id===id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
+      if(!latestApproval || !/^APPROVED\\b/i.test(latestApproval.body.trim())) {
+        alert('Tahap ini menunggu komentar persetujuan. Buka Detail kartu lalu tulis komentar yang diawali kata APPROVED.');
+        openDetail(id); return;
+      }
+      const confirmed=confirm('Komentar APPROVED sudah tercatat pada kartu ini. Lanjutkan ke tahap berikutnya?');
+      if(!confirmed)return;
+    }
+    const note=prompt('Catatan penyelesaian tahap "'+current.stage_name+'":',current.requires_approval?'Disetujui melalui komentar kartu':'Diselesaikan');
     if(note===null)return;
     const {error}=await client().rpc("kanban_advance_order",{
-      p_order_id:id,p_note:note,p_approved:approved
+      p_order_id:id,p_note:note,p_approved:Boolean(current.requires_approval)
     });
     if(error)throw error;
     await load();
