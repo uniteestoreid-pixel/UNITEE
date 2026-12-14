@@ -44,7 +44,7 @@
       db.from("orders").select("id,order_no,customer,order_name,order_date,deadline,notes,created_at,order_workflows(current_stage_no,status,assigned_pic,hold_reason),order_spks(spk_id,spk_records(id,spk_no,quantity,customer,order_name,deadline)),order_stage_records(stage_no,status,assigned_pic,notes,approval_by,approved_at)").eq("workspace_id",wid).is("deleted_at",null).order("created_at",{ascending:false}),
       db.from("workflow_stages").select("*").order("stage_no"),
       db.from("spk_records").select("id,spk_no,customer,order_name,quantity,deadline").eq("workspace_id",wid).is("deleted_at",null).order("created_at",{ascending:false}),
-      db.from("kanban_card_comments").select("id,order_id,author_id,body,created_at").eq("workspace_id",wid).order("created_at",{ascending:true})
+      db.from("kanban_card_comments").select("id,order_id,author_id,stage_no,body,created_at").eq("workspace_id",wid).order("created_at",{ascending:true})
     ]);
     if(ordersRes.error) throw ordersRes.error;
     if(stagesRes.error) throw stagesRes.error;
