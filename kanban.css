@@ -46,3 +46,6 @@ body.kanban-mode .kanban-page{display:block!important}
 .kanban-approval-record{margin:5px 0 0;padding:7px 9px;border-left:3px solid #26845b;background:#eef8f2;border-radius:0 7px 7px 0;color:#176342;font-size:11px}
 .kanban-approval-record span{font-size:10px;color:#557366;overflow-wrap:anywhere}
 .kanban-stage-note{margin:4px 0 0;color:#475467;font-size:11px}
+
+/* Comments attached to each Order card */
+.kanban-comments-hint{font-size:11px;color:var(--muted);margin:-7px 0 10px}.kanban-comments-list{display:grid;gap:8px;max-height:260px;overflow:auto;margin-bottom:12px}.kanban-comment{padding:10px 12px;border:1px solid #e1e6ed;border-radius:9px;background:#fbfcfe}.kanban-comment>div{display:flex;justify-content:space-between;gap:10px;align-items:center}.kanban-comment strong{font-size:11px}.kanban-comment time{font-size:10px;color:var(--muted)}.kanban-comment p{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0 0}.kanban-comments-empty{font-size:11px;color:var(--muted);padding:12px;border:1px dashed var(--line);border-radius:8px}.kanban-comment-form{display:grid;gap:8px;margin-bottom:20px}.kanban-comment-form label{font-size:12px;font-weight:700}.kanban-comment-form textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;resize:vertical}.kanban-comment-form button{justify-self:start}
