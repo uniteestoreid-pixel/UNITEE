@@ -10,6 +10,7 @@ const storage = new Map();
 const membershipReads = [];
 let startNewCalls = 0;
 let currentUserId = 'user-a';
+let initialSession = null;
 let authListener;
 let membershipFailuresRemaining = 1;
 let membershipRequestAttempts = 0;
@@ -125,7 +126,7 @@ class Query {
 }
 
 const auth = {
-  async getSession() { return { data: { session: { user: { id: 'user-a', email: 'a@example.test' } } }, error: null }; },
+  async getSession() { return { data: { session: initialSession }, error: null }; },
   onAuthStateChange(callback) { authListener = callback; },
   async signOut() { return { error: null }; }
 };
@@ -169,6 +170,18 @@ async function waitFor(predicate, message) {
   // Mirror the initial hidden classes present in index.html before cloud.js updates the UI.
   ['workspaceRetryPanel', 'workspaceSetup', 'workspaceControls'].forEach(id => element(id).classList.add('hidden'));
   vm.runInNewContext(source, context, { filename: 'cloud.js' });
+  await waitFor(() => element('cloudStatus').textContent.includes('Login diperlukan'),
+    'An initial unauthenticated session must finish cloud startup and show the login-required message');
+  assert.equal(element('authForm').classList.contains('hidden'), false,
+    'The login form must remain visible when no session exists');
+  assert.equal(element('workspaceSetup').classList.contains('hidden'), true,
+    'An unauthenticated visitor must not see the create-workspace form');
+  assert.equal(element('workspaceControls').classList.contains('hidden'), true,
+    'An unauthenticated visitor must not see workspace controls');
+
+  // Sign in after startup and continue testing the existing member/retry flows.
+  initialSession = { user: { id: 'user-a', email: 'a@example.test' } };
+  authListener('SIGNED_IN', initialSession);
   await waitFor(() => !element('workspaceRetryPanel').classList.contains('hidden'),
     'A failed membership request must show the retry panel rather than the create-workspace form');
   assert.equal(element('workspaceSetup').classList.contains('hidden'), true,

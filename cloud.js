@@ -507,7 +507,9 @@
   async function handleSession(nextSession, refreshMembership = false) {
     const nextUserId = nextSession?.user?.id || null;
     const identityChanged = nextUserId !== activeUserId;
-    if (!identityChanged && !refreshMembership) {
+    // A null -> null initial state still needs to complete startup and show the login-required status.
+    // Only skip duplicate handling when an authenticated user is already active and no membership refresh was requested.
+    if (!identityChanged && !refreshMembership && nextUserId) {
       session = nextSession;
       showAccountUI();
       return;
