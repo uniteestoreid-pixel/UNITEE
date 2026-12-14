@@ -5,6 +5,7 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const kanban = fs.readFileSync(path.join(root, "kanban.js"), "utf8");
 const migration = fs.readFileSync(path.join(root, "supabase/migrations/20261214160000_security_hardening.sql"), "utf8");
+const grantsMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261214170000_minimize_api_role_table_grants.sql"), "utf8");
 
 assert.match(kanban, /stage_no:stageNo/, "Kanban comments must record the active stage");
 assert.match(kanban, /Number\(x\.stage_no\)===Number\(w\.current_stage_no\)/,
@@ -34,5 +35,16 @@ assert.match(migration, /alter default privileges for role postgres in schema pu
   "Future public functions must not be executable by default");
 assert.match(migration, /security invoker[\s\S]*private\.create_order_with_spks/i,
   "The exposed Order RPC must be an invoker wrapper around private server logic");
+
+assert.match(grantsMigration, /revoke all on all tables in schema public from public, anon, authenticated/i,
+  "Broad API table grants must be cleared before least-privilege grants are reapplied");
+assert.match(grantsMigration, /revoke all on all tables in schema private from public, anon, authenticated/i,
+  "Private backup and counter tables must not be directly accessible to browser roles");
+assert.match(grantsMigration, /grant select, insert on public\.kanban_card_comments to authenticated/i,
+  "Kanban comments must be append-only from the browser");
+assert.match(grantsMigration, /grant select on[\s\S]*public\.orders[\s\S]*public\.workspaces[\s\S]*to authenticated/i,
+  "Order and workflow state must be read-only through the Data API");
+assert.match(grantsMigration, /v_bad_rls[\s\S]*v_bad_anon[\s\S]*public\.orders/i,
+  "The least-privilege migration must fail closed when RLS or anonymous access checks fail");
 
 console.log("Kanban security regression checks passed.");
