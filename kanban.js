@@ -5,6 +5,7 @@
   const state = { orders: [], stages: [], spks: [], loaded: false, busy: false };
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const moneyDate = value => value ? new Date(value + "T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"}) : "Belum ditentukan";
+  const dateTime = value => value ? new Date(value).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}) : "";
   const client = () => window.SpkCloud?.getClient?.();
   const workspace = () => window.SpkCloud?.getWorkspaceId?.();
   const active = () => Boolean(client() && workspace() && window.SpkCloud?.isActive?.());
@@ -34,7 +35,7 @@
     status("Memuat data pesanan…");
     const db=client(), wid=workspace();
     const [ordersRes,stagesRes,spksRes] = await Promise.all([
-      db.from("orders").select("id,order_no,customer,order_name,order_date,deadline,notes,created_at,order_workflows(current_stage_no,status,assigned_pic,hold_reason),order_spks(spk_id,spk_records(id,spk_no,quantity,customer,order_name,deadline)),order_stage_records(stage_no,status,assigned_pic,notes)").eq("workspace_id",wid).is("deleted_at",null).order("created_at",{ascending:false}),
+      db.from("orders").select("id,order_no,customer,order_name,order_date,deadline,notes,created_at,order_workflows(current_stage_no,status,assigned_pic,hold_reason),order_spks(spk_id,spk_records(id,spk_no,quantity,customer,order_name,deadline)),order_stage_records(stage_no,status,assigned_pic,notes,approval_by,approved_at)").eq("workspace_id",wid).is("deleted_at",null).order("created_at",{ascending:false}),
       db.from("workflow_stages").select("*").order("stage_no"),
       db.from("spk_records").select("id,spk_no,customer,order_name,quantity,deadline").eq("workspace_id",wid).is("deleted_at",null).order("created_at",{ascending:false})
     ]);
@@ -62,7 +63,8 @@
     const overdue=o.deadline && new Date(o.deadline+"T23:59:59")<new Date() && w.status!=="completed";
     const stageRecord=(o.order_stage_records||[]).find(r=>r.stage_no===w.current_stage_no)||{};
     const next=state.stages.find(s=>s.stage_no===w.current_stage_no+1);
-    return '<article class="kanban-card" data-id="'+esc(o.id)+'"><div class="kanban-card-top"><strong>'+esc(o.order_no)+'</strong><span class="kanban-pill '+(w.status==="hold"?"hold":w.status==="completed"?"done":"")+'">'+esc(w.status==="hold"?"HOLD":w.status==="completed"?"SELESAI":w.status==="revision"?"REVISI":"AKTIF")+'</span></div><h4>'+esc(o.customer)+'</h4><p class="kanban-order-name">'+esc(o.order_name)+'</p><div class="kanban-meta"><span>'+spks.length+' SPK</span><span>'+qty.toLocaleString("id-ID")+' PCS</span></div><div class="kanban-stage">Tahap '+esc(w.current_stage_no||1)+' / 16 · '+esc(stage.stage_name||"Penerimaan Order")+'</div><div class="kanban-meta"><span>PIC: '+esc(w.assigned_pic||stage.default_pic||"-")+'</span><span class="'+(overdue?"kanban-overdue":"")+'">Deadline: '+esc(moneyDate(o.deadline))+'</span></div>'+(w.status==="hold"?'<p class="kanban-hold-reason">Alasan HOLD: '+esc(w.hold_reason||"Belum dicatat")+'</p>':'')+'<div class="kanban-card-actions"><button class="btn small" data-action="detail" data-id="'+esc(o.id)+'">Detail</button>'+(w.status!=="completed"?(w.status==="hold"?'<button class="btn small primary" data-action="resume" data-id="'+esc(o.id)+'">Lanjutkan</button>':'<button class="btn small" data-action="hold" data-id="'+esc(o.id)+'">HOLD</button>'):'')+(next&&w.status!=="hold"&&w.status!=="completed"?'<button class="btn small primary" data-action="advance" data-id="'+esc(o.id)+'">Selesaikan tahap</button>':'')+'</div></article>';
+    const needsApproval=Boolean(stage.requires_approval);
+    return '<article class="kanban-card" data-id="'+esc(o.id)+'"><div class="kanban-card-top"><strong>'+esc(o.order_no)+'</strong><span class="kanban-pill '+(w.status==="hold"?"hold":w.status==="completed"?"done":"")+'">'+esc(w.status==="hold"?"HOLD":w.status==="completed"?"SELESAI":w.status==="revision"?"REVISI":"AKTIF")+'</span></div><h4>'+esc(o.customer)+'</h4><p class="kanban-order-name">'+esc(o.order_name)+'</p><div class="kanban-meta"><span>'+spks.length+' SPK</span><span>'+qty.toLocaleString("id-ID")+' PCS</span></div><div class="kanban-stage">Tahap '+esc(w.current_stage_no||1)+' / 16 · '+esc(stage.stage_name||"Penerimaan Order")+'</div>'+(needsApproval?'<div class="kanban-approval-needed">PERLU APPROVAL MANUAL</div>':'')+'<div class="kanban-meta"><span>PIC: '+esc(w.assigned_pic||stage.default_pic||"-")+'</span><span class="'+(overdue?"kanban-overdue":"")+'">Deadline: '+esc(moneyDate(o.deadline))+'</span></div>'+(w.status==="hold"?'<p class="kanban-hold-reason">Alasan HOLD: '+esc(w.hold_reason||"Belum dicatat")+'</p>':'')+'<div class="kanban-card-actions"><button class="btn small" data-action="detail" data-id="'+esc(o.id)+'">Detail</button>'+(w.status!=="completed"?(w.status==="hold"?'<button class="btn small primary" data-action="resume" data-id="'+esc(o.id)+'">Lanjutkan</button>':'<button class="btn small" data-action="hold" data-id="'+esc(o.id)+'">HOLD</button>'):'')+(next&&w.status!=="hold"&&w.status!=="completed"?'<button class="btn small primary" data-action="advance" data-id="'+esc(o.id)+'">'+(needsApproval?'Setujui & lanjutkan':'Selesaikan tahap')+'</button>':'')+'</div></article>';
   }
   function openDetail(id) {
     const o=state.orders.find(x=>x.id===id); if(!o)return;
@@ -70,7 +72,7 @@
     const linked=(o.order_spks||[]).map(x=>x.spk_records).filter(Boolean);
     const stages=state.stages.map(s=>{
       const r=(o.order_stage_records||[]).find(x=>x.stage_no===s.stage_no)||{};
-      return '<li class="kanban-timeline-item"><span class="kanban-step '+(r.status==="completed"||r.status==="approved"?"done":s.stage_no===w.current_stage_no?"current":"")+'">'+s.stage_no+'</span><div><strong>'+esc(s.stage_name)+'</strong><small>'+esc(r.status||"pending")+' · '+esc(r.assigned_pic||s.default_pic)+'</small>'+(r.notes?'<p>'+esc(r.notes)+'</p>':'')+'</div></li>';
+      return '<li class="kanban-timeline-item"><span class="kanban-step '+(r.status==="completed"||r.status==="approved"?"done":s.stage_no===w.current_stage_no?"current":"")+'">'+s.stage_no+'</span><div><strong>'+esc(s.stage_name)+'</strong><small>'+esc(r.status||"pending")+' · '+esc(r.assigned_pic||s.default_pic)+'</small>'+(r.approval_by?'<p class="kanban-approval-record">Disetujui manual · '+esc(dateTime(r.approved_at))+'<br><span>ID akun: '+esc(r.approval_by)+'</span></p>':'')+(r.notes?'<p class="kanban-stage-note">Catatan: '+esc(r.notes)+'</p>':'')+'</div></li>';
     }).join("");
     $("#kanbanDetailContent").innerHTML='<div class="kanban-detail-head"><div><small>'+esc(o.order_no)+'</small><h2>'+esc(o.customer)+'</h2><p>'+esc(o.order_name)+'</p></div><button class="btn small" id="closeKanbanDetail">Tutup</button></div><div class="kanban-detail-grid"><div><span>Tanggal Order</span><strong>'+esc(moneyDate(o.order_date))+'</strong></div><div><span>Deadline</span><strong>'+esc(moneyDate(o.deadline))+'</strong></div><div><span>PIC aktif</span><strong>'+esc(w.assigned_pic||"-")+'</strong></div><div><span>Status</span><strong>'+esc(w.status||"active")+'</strong></div></div><h3>SPK dalam Order</h3><ul class="kanban-spk-list">'+(linked.length?linked.map(s=>'<li><strong>'+esc(s.spk_no)+'</strong><span>'+esc(s.customer)+' · '+esc(s.quantity)+' PCS</span></li>').join(""):'<li>Belum ada SPK terhubung.</li>')+'</ul><h3>Perjalanan 16 Tahap</h3><ol class="kanban-timeline">'+stages+'</ol>';
     $("#kanbanDetail").hidden=false;
@@ -80,9 +82,9 @@
     const o=state.orders.find(x=>x.id===id), w=o?.order_workflows?.[0]; if(!o||!w)return;
     const current=state.stages.find(s=>s.stage_no===w.current_stage_no);
     if(!current)return;
-    const approved=current.requires_approval ? confirm('Konfirmasi: tahap "'+current.stage_name+'" sudah diperiksa dan disetujui?') : false;
+    const approved=current.requires_approval ? confirm('APPROVAL MANUAL\n\nApakah tahap "'+current.stage_name+'" sudah diperiksa dan benar-benar DISETUJUI?\n\nPilih OK untuk menyetujui dan melanjutkan Order. Pilih Batal untuk menahan Order di tahap ini.') : false;
     if(current.requires_approval && !approved)return;
-    const note=prompt('Catatan penyelesaian tahap "'+current.stage_name+'":','Diselesaikan');
+    const note=prompt((current.requires_approval?'Catatan persetujuan manual tahap ':'Catatan penyelesaian tahap ')+'"'+current.stage_name+'":',current.requires_approval?'Disetujui':'Diselesaikan');
     if(note===null)return;
     const {error}=await client().rpc("kanban_advance_order",{
       p_order_id:id,p_note:note,p_approved:approved

@@ -39,3 +39,10 @@
 body.kanban-mode .app,body.kanban-mode .accessory-page,body.kanban-mode .delivery-page,body.kanban-mode .invoice-page{display:none!important}
 body.kanban-mode .kanban-page{display:block!important}
 @media(max-width:760px){.kanban-page{width:calc(100% - 24px)}.kanban-head{align-items:flex-start;flex-direction:column}.kanban-board{grid-template-columns:repeat(5,270px)}.kanban-form-grid,.kanban-spk-options{grid-template-columns:1fr}.kanban-detail-grid{grid-template-columns:1fr 1fr}}
+
+/* Manual approval indicators and audit details */
+.kanban-approval-needed{margin-top:8px;padding:7px 9px;border:1px solid #ead7a8;border-radius:8px;background:#fff8e8;color:#805b12;font-size:10px;font-weight:800;letter-spacing:.035em}
+.kanban-card-actions .btn[data-action="advance"]{font-weight:750}
+.kanban-approval-record{margin:5px 0 0;padding:7px 9px;border-left:3px solid #26845b;background:#eef8f2;border-radius:0 7px 7px 0;color:#176342;font-size:11px}
+.kanban-approval-record span{font-size:10px;color:#557366;overflow-wrap:anywhere}
+.kanban-stage-note{margin:4px 0 0;color:#475467;font-size:11px}
