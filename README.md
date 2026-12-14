@@ -104,3 +104,17 @@ GitHub Actions menjalankan pemeriksaan lalu menerbitkan situs ke GitHub Pages se
 - Arsip invoice lama dipakai untuk menentukan urutan awal saat counter baru dibuat; invoice yang diarsipkan tetap dihitung agar nomor tidak terpakai ulang.
 - Mode lokal tanpa workspace menggunakan penghitung browser yang terpisah.
 - Dokumen invoice dicetak dalam orientasi A4 portrait (210 × 297 mm); bingkai invoice hanya memenuhi bagian atas sekitar setengah halaman, sementara bagian bawah tetap kosong. Logo slot 2 adalah VENTURO dan slot 4 adalah FORME.
+
+
+## Server hardening — 14 December 2026
+
+The security-hardening migration keeps the public RPC contract for the browser but moves privileged implementations into the non-exposed `private` schema. Public RPC wrappers use `SECURITY INVOKER`; callers receive only explicit execute grants.
+
+- Approval is verified by PostgreSQL against the newest `APPROVED` comment for the same Order and active stage. The browser's `p_approved` value is not trusted.
+- Every new Kanban comment is stamped with the active stage by a database trigger. Comments from older records without a provable stage remain visible but are not approval evidence.
+- Order creation, number allocation, workflow initialization, and SPK linking occur in one server-side transaction.
+- Direct client writes to Order/SPK links, workflow state, activity logs, and invoice counters are revoked. Activity logs are produced by trusted database functions and triggers.
+- Anonymous table access, public function execution, broad default privileges, and API-role `TRUNCATE` are revoked. New migrations must explicitly grant only the required privileges.
+- The private Storage bucket remains private and workspace-scoped.
+
+The migration must be applied to the matching Supabase project before deploying the updated Kanban client. The CI regression test checks source-level invariants; it does not replace a live two-account authorization test or a controlled penetration test.

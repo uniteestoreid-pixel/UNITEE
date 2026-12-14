@@ -44,7 +44,7 @@
       db.from("orders").select("id,order_no,customer,order_name,order_date,deadline,notes,created_at,order_workflows(current_stage_no,status,assigned_pic,hold_reason),order_spks(spk_id,spk_records(id,spk_no,quantity,customer,order_name,deadline)),order_stage_records(stage_no,status,assigned_pic,notes,approval_by,approved_at)").eq("workspace_id",wid).is("deleted_at",null).order("created_at",{ascending:false}),
       db.from("workflow_stages").select("*").order("stage_no"),
       db.from("spk_records").select("id,spk_no,customer,order_name,quantity,deadline").eq("workspace_id",wid).is("deleted_at",null).order("created_at",{ascending:false}),
-      db.from("kanban_card_comments").select("id,order_id,author_id,body,created_at").eq("workspace_id",wid).order("created_at",{ascending:true})
+      db.from("kanban_card_comments").select("id,order_id,author_id,stage_no,body,created_at").eq("workspace_id",wid).order("created_at",{ascending:true})
     ]);
     if(ordersRes.error) throw ordersRes.error;
     if(stagesRes.error) throw stagesRes.error;
@@ -83,7 +83,7 @@
       return '<li class="kanban-timeline-item"><span class="kanban-step '+(r.status==="completed"||r.status==="approved"?"done":s.stage_no===w.current_stage_no?"current":"")+'">'+s.stage_no+'</span><div><strong>'+esc(s.stage_name)+'</strong><small>'+esc(r.status||"pending")+' · '+esc(r.assigned_pic||s.default_pic)+'</small>'+(r.approval_by?'<p class="kanban-approval-record">Disetujui manual · '+esc(dateTime(r.approved_at))+'<br><span>ID akun: '+esc(r.approval_by)+'</span></p>':'')+(r.notes?'<p class="kanban-stage-note">Catatan: '+esc(r.notes)+'</p>':'')+'</div></li>';
     }).join("");
     const comments=state.comments.filter(x=>x.order_id===id);
-    $("#kanbanDetailContent").innerHTML='<div class="kanban-detail-head"><div><small>'+esc(o.order_no)+'</small><h2>'+esc(o.customer)+'</h2><p>'+esc(o.order_name)+'</p></div><button class="btn small" id="closeKanbanDetail">Tutup</button></div><div class="kanban-detail-grid"><div><span>Tanggal Order</span><strong>'+esc(moneyDate(o.order_date))+'</strong></div><div><span>Deadline</span><strong>'+esc(moneyDate(o.deadline))+'</strong></div><div><span>PIC aktif</span><strong>'+esc(w.assigned_pic||"-")+'</strong></div><div><span>Status</span><strong>'+esc(w.status||"active")+'</strong></div></div><h3>Komentar & Persetujuan</h3><p class="kanban-comments-hint">Semua anggota workspace dapat memberi catatan, meminta revisi, atau menuliskan persetujuan. Tulis APPROVED secara jelas saat menyetujui.</p><div class="kanban-comments-list">'+(comments.length?comments.map(x=>'<article class="kanban-comment"><div><strong>Akun '+esc(String(x.author_id).slice(0,8))+'</strong><time>'+esc(dateTime(x.created_at))+'</time></div><p>'+esc(x.body)+'</p></article>').join(""):'<p class="kanban-comments-empty">Belum ada komentar. Jadilah yang pertama memberi catatan.</p>')+'</div><form id="kanbanCommentForm" data-order-id="'+esc(id)+'" class="kanban-comment-form"><label for="kanbanCommentInput">Tulis komentar / persetujuan</label><textarea id="kanbanCommentInput" maxlength="3000" rows="3" required placeholder="Contoh: APPROVED – desain sudah sesuai dan siap dilanjutkan."></textarea><button class="btn primary" type="submit">Kirim komentar</button></form><h3>SPK dalam Order</h3><ul class="kanban-spk-list">'+(linked.length?linked.map(s=>'<li><strong>'+esc(s.spk_no)+'</strong><span>'+esc(s.customer)+' · '+esc(s.quantity)+' PCS</span></li>').join(""):'<li>Belum ada SPK terhubung.</li>')+'</ul><h3>Perjalanan 16 Tahap</h3><ol class="kanban-timeline">'+stages+'</ol>';
+    $("#kanbanDetailContent").innerHTML='<div class="kanban-detail-head"><div><small>'+esc(o.order_no)+'</small><h2>'+esc(o.customer)+'</h2><p>'+esc(o.order_name)+'</p></div><button class="btn small" id="closeKanbanDetail">Tutup</button></div><div class="kanban-detail-grid"><div><span>Tanggal Order</span><strong>'+esc(moneyDate(o.order_date))+'</strong></div><div><span>Deadline</span><strong>'+esc(moneyDate(o.deadline))+'</strong></div><div><span>PIC aktif</span><strong>'+esc(w.assigned_pic||"-")+'</strong></div><div><span>Status</span><strong>'+esc(w.status||"active")+'</strong></div></div><h3>Komentar & Persetujuan</h3><p class="kanban-comments-hint">Semua anggota workspace dapat memberi catatan, meminta revisi, atau menuliskan persetujuan. Tulis APPROVED secara jelas saat menyetujui.</p><div class="kanban-comments-list">'+(comments.length?comments.map(x=>'<article class="kanban-comment"><div><strong>Akun '+esc(String(x.author_id).slice(0,8))+' · Tahap '+esc(x.stage_no||"lama")+'</strong><time>'+esc(dateTime(x.created_at))+'</time></div><p>'+esc(x.body)+'</p></article>').join(""):'<p class="kanban-comments-empty">Belum ada komentar. Jadilah yang pertama memberi catatan.</p>')+'</div><form id="kanbanCommentForm" data-order-id="'+esc(id)+'" class="kanban-comment-form"><label for="kanbanCommentInput">Tulis komentar / persetujuan</label><textarea id="kanbanCommentInput" maxlength="3000" rows="3" required placeholder="Contoh: APPROVED – desain sudah sesuai dan siap dilanjutkan."></textarea><button class="btn primary" type="submit">Kirim komentar</button></form><h3>SPK dalam Order</h3><ul class="kanban-spk-list">'+(linked.length?linked.map(s=>'<li><strong>'+esc(s.spk_no)+'</strong><span>'+esc(s.customer)+' · '+esc(s.quantity)+' PCS</span></li>').join(""):'<li>Belum ada SPK terhubung.</li>')+'</ul><h3>Perjalanan 16 Tahap</h3><ol class="kanban-timeline">'+stages+'</ol>';
     $("#kanbanCommentForm").addEventListener("submit",postComment);
     $("#kanbanDetail").hidden=false;
     $("#closeKanbanDetail").addEventListener("click",()=>$("#kanbanDetail").hidden=true);
@@ -98,7 +98,9 @@
     if(!state.orders.some(x=>x.id===id))throw new Error("Order tidak ditemukan.");
     const button=form.querySelector('button[type="submit"]'); button.disabled=true;
     try {
-      const {error}=await db.from("kanban_card_comments").insert({workspace_id:workspace(),order_id:id,author_id:user.id,body});
+      const order=state.orders.find(x=>x.id===id), stageNo=Number(workflowOf(order).current_stage_no);
+      if(!stageNo)throw new Error("Tahap Order tidak terbaca. Muat ulang Kanban.");
+      const {error}=await db.from("kanban_card_comments").insert({workspace_id:workspace(),order_id:id,author_id:user.id,stage_no:stageNo,body});
       if(error)throw error;
       await load(); openDetail(id);
     } finally { button.disabled=false; }
@@ -108,7 +110,7 @@
     const current=state.stages.find(s=>s.stage_no===w.current_stage_no);
     if(!current)return;
     if(current.requires_approval) {
-      const latestApproval=[...state.comments].filter(x=>x.order_id===id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
+      const latestApproval=[...state.comments].filter(x=>x.order_id===id&&Number(x.stage_no)===Number(w.current_stage_no)).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
       if(!latestApproval || !/^APPROVED\\b/i.test(latestApproval.body.trim())) {
         alert('Tahap ini menunggu komentar persetujuan. Buka Detail kartu lalu tulis komentar yang diawali kata APPROVED.');
         openDetail(id); return;
@@ -141,17 +143,19 @@
     const btn=form.querySelector("button[type=submit]");btn.disabled=true;
     try{
       const db=client(), wid=workspace();
-      const {data:existing,error:readErr}=await db.from("orders").select("order_no").eq("workspace_id",wid).order("created_at",{ascending:false}).limit(1);
-      if(readErr)throw readErr;
-      const seq=(Number((existing?.[0]?.order_no||"").match(/(\d+)$/)?.[1])||0)+1;
-      const orderNo="ORD-"+String(seq).padStart(5,"0");
-      const spks=state.spks.filter(s=>selected.includes(s.id));
       const customer=form.customer.value.trim(), name=form.order_name.value.trim();
-      const {data,error}=await db.from("orders").insert({workspace_id:wid,order_no:orderNo,customer,order_name:name,order_date:form.order_date.value||null,deadline:form.deadline.value||null,notes:form.notes.value||""}).select("id").single();
+      const {data,error}=await db.rpc("create_order_with_spks",{
+        p_workspace_id:wid,
+        p_customer:customer,
+        p_order_name:name,
+        p_order_date:form.order_date.value||null,
+        p_deadline:form.deadline.value||null,
+        p_notes:form.notes.value||"",
+        p_spk_ids:selected
+      });
       if(error)throw error;
-      const {error:linkErr}=await db.from("order_spks").insert(selected.map(spk_id=>({order_id:data.id,spk_id})));
-      if(linkErr)throw linkErr;
-      form.reset();$("#kanbanCreate").hidden=true;await load();status("Order "+orderNo+" berhasil dibuat.");
+      if(!data?.id||!data?.order_no)throw new Error("Server tidak mengembalikan identitas Order.");
+      form.reset();$("#kanbanCreate").hidden=true;await load();status("Order berhasil dibuat.");
     }catch(err){alert("Order belum berhasil dibuat: "+err.message);}
     finally{btn.disabled=false;}
   }
