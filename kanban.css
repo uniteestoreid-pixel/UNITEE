@@ -1,0 +1,41 @@
+
+/* UNITEE Kanban production board */
+.kanban-page[hidden],.kanban-modal[hidden]{display:none!important}
+.kanban-page{width:min(1600px,calc(100% - 48px));margin:18px auto 40px}
+.kanban-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.kanban-head h1{margin:0;font-size:25px}.kanban-head p{margin:5px 0 0;color:var(--muted)}
+.kanban-actions{display:flex;gap:8px;flex-wrap:wrap}
+.kanban-status{padding:10px 13px;border:1px solid var(--line);border-radius:10px;color:var(--muted);margin-bottom:14px;background:var(--surface)}
+.kanban-board{display:grid;grid-template-columns:repeat(5,minmax(245px,1fr));gap:12px;align-items:start;overflow-x:auto;padding-bottom:12px}
+.kanban-column{background:#f4f6f8;border:1px solid var(--line);border-radius:14px;min-height:240px;padding:10px}
+.kanban-column>header{display:flex;justify-content:space-between;align-items:center;padding:5px 4px 12px}
+.kanban-column h3{font-size:13px;margin:0}.kanban-column small{color:var(--muted);font-size:11px}
+.kanban-cards{display:grid;gap:9px}
+.kanban-card{background:#fff;border:1px solid #e0e5eb;border-radius:12px;padding:12px;box-shadow:0 2px 6px #1822300b}
+.kanban-card-top,.kanban-meta,.kanban-card-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kanban-card-top strong{font-size:12px;color:var(--accent)}
+.kanban-pill{font-size:9px;font-weight:800;letter-spacing:.04em;border-radius:99px;padding:4px 7px;background:#e8f0ff;color:#2456a6}
+.kanban-pill.hold{background:#fff0e8;color:#b44c16}.kanban-pill.done{background:#e6f6ed;color:#187245}
+.kanban-card h4{font-size:14px;margin:10px 0 2px}.kanban-order-name{font-size:12px;color:var(--muted);margin:0 0 10px}
+.kanban-meta{font-size:10px;color:var(--muted);margin:7px 0;flex-wrap:wrap}
+.kanban-stage{font-size:11px;font-weight:700;padding:8px;background:#f5f7fa;border-radius:7px;margin-top:8px}
+.kanban-overdue{color:#c13d31!important;font-weight:700}.kanban-hold-reason{font-size:11px;color:#a34c18;background:#fff7ed;padding:7px;border-radius:7px}
+.kanban-card-actions{justify-content:flex-start;flex-wrap:wrap;margin-top:10px}.kanban-card-actions .btn{font-size:10px;padding:6px 8px}
+.kanban-empty{padding:22px 8px;text-align:center;color:#8993a1;font-size:12px;border:1px dashed #d5dbe3;border-radius:9px}
+.kanban-modal{position:fixed;inset:0;background:#10182870;z-index:1000;display:grid;place-items:center;padding:18px;overflow:auto}
+.kanban-modal-card{background:#fff;border-radius:16px;padding:20px;width:min(680px,100%);max-height:90vh;overflow:auto}
+.kanban-modal-card h2{margin:0 0 14px}.kanban-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kanban-form-grid label{display:grid;gap:5px;font-size:12px;font-weight:650}.kanban-form-grid input,.kanban-form-grid textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.kanban-spk-options{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-height:220px;overflow:auto;margin:10px 0}
+.kanban-spk-option{display:flex;gap:8px;align-items:flex-start;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:11px}
+.kanban-spk-option span{display:grid;gap:3px}.kanban-spk-option small{color:var(--muted)}
+.kanban-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.kanban-detail-head{display:flex;justify-content:space-between;align-items:flex-start}.kanban-detail-head h2{margin:4px 0}.kanban-detail-head p{margin:0;color:var(--muted)}
+.kanban-detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}.kanban-detail-grid>div{background:#f5f7fa;border-radius:8px;padding:10px;display:grid;gap:4px}.kanban-detail-grid span,.kanban-timeline small{font-size:10px;color:var(--muted)}
+.kanban-spk-list{padding-left:20px}.kanban-spk-list li{padding:5px 0}.kanban-spk-list span{color:var(--muted);margin-left:8px;font-size:12px}
+.kanban-timeline{list-style:none;padding:0;display:grid;gap:9px}.kanban-timeline-item{display:flex;gap:10px;align-items:flex-start}.kanban-timeline-item>div{display:grid;gap:3px}
+.kanban-step{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#eef1f5;font-size:11px;font-weight:700;flex:none}
+.kanban-step.done{background:#e5f5eb;color:#187245}.kanban-step.current{background:#e8f0ff;color:#2456a6}
+body.kanban-mode .app,body.kanban-mode .accessory-page,body.kanban-mode .delivery-page,body.kanban-mode .invoice-page{display:none!important}
+body.kanban-mode .kanban-page{display:block!important}
+@media(max-width:760px){.kanban-page{width:calc(100% - 24px)}.kanban-head{align-items:flex-start;flex-direction:column}.kanban-board{grid-template-columns:repeat(5,270px)}.kanban-form-grid,.kanban-spk-options{grid-template-columns:1fr}.kanban-detail-grid{grid-template-columns:1fr 1fr}}
