@@ -258,6 +258,6 @@ grant execute on function public.kanban_advance_order(uuid,text,boolean) to auth
 grant execute on function public.kanban_set_hold(uuid,boolean,text) to authenticated;
 grant execute on function public.kanban_assign_pic(uuid,text) to authenticated;
 
--- Direct writes are disabled; order creation remains supported by the secured trigger above.
-revoke insert,update,delete on public.order_workflows from anon,authenticated;
-revoke insert,update,delete on public.order_stage_records from anon,authenticated;
+-- Direct writes and truncation are disabled; order creation remains supported by the secured trigger above.
+revoke insert,update,delete,truncate on public.order_workflows from anon,authenticated;
+revoke insert,update,delete,truncate on public.order_stage_records from anon,authenticated;
