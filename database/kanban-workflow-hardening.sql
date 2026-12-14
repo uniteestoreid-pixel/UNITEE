@@ -81,7 +81,7 @@ begin
   update public.order_stage_records
   set status = case when v_stage.requires_approval then 'approved' else 'completed' end,
       notes = coalesce(p_note,''),
-      approval_by = case when v_stage.requires_approval then coalesce(v_pic,'') else approval_by end,
+      approval_by = case when v_stage.requires_approval then v_uid::text else approval_by end,
       approved_at = case when v_stage.requires_approval then v_now else approved_at end,
       completed_at = v_now,
       updated_by = v_uid,
