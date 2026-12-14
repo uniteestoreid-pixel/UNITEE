@@ -114,6 +114,7 @@ The security-hardening migration keeps the public RPC contract for the browser b
 - Every new Kanban comment is stamped with the active stage by a database trigger. Comments from older records without a provable stage remain visible but are not approval evidence.
 - Order creation, number allocation, workflow initialization, and SPK linking occur in one server-side transaction.
 - Direct client writes to Order/SPK links, workflow state, activity logs, and invoice counters are revoked. Activity logs are produced by trusted database functions and triggers.
+- Browser database grants are reduced to the exact operations each module needs; SPK/order workflow state and counters are read-only or RPC-only.
 - Anonymous table access, public function execution, broad default privileges, and API-role `TRUNCATE` are revoked. New migrations must explicitly grant only the required privileges.
 - The private Storage bucket remains private and workspace-scoped.
 
