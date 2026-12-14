@@ -10,6 +10,12 @@
   const workspace = () => window.SpkCloud?.getWorkspaceId?.();
   const active = () => Boolean(client() && workspace() && window.SpkCloud?.isActive?.());
   const status = message => { const el=$("#kanbanStatus"); if(el) el.textContent=message; };
+  // PostgREST returns a single related workflow as an object when the FK is one-to-one,
+  // but as an array for one-to-many relations. Support both response shapes.
+  const workflowOf = order => {
+    const relation = order?.order_workflows;
+    return (Array.isArray(relation) ? relation[0] : relation) || {};
+  };
   function switchPage() {
     document.body.classList.remove("accessory-mode","delivery-mode","invoice-mode");
     $("#accessoryPage").hidden = true;
@@ -53,14 +59,14 @@
     if(!active()){ board.innerHTML='<div class="kanban-empty">Login ke workspace UNITEE untuk melihat pesanan.</div>'; return; }
     board.innerHTML=groups.map(group=>{
       const items=state.orders.filter(o=>{
-        const w=o.order_workflows?.[0]; const stage=state.stages.find(s=>s.stage_no===w?.current_stage_no);
+        const w=workflowOf(o); const stage=state.stages.find(s=>s.stage_no===w?.current_stage_no);
         return (stage?.stage_group||groups[0])===group;
       });
       return '<section class="kanban-column"><header><div><h3>'+esc(group)+'</h3><small>'+items.length+' Order</small></div></header><div class="kanban-cards">'+(items.length?items.map(card).join(""):'<div class="kanban-empty">Belum ada Order</div>')+'</div></section>';
     }).join("");
   }
   function card(o) {
-    const w=o.order_workflows?.[0]||{}, stage=state.stages.find(s=>s.stage_no===w.current_stage_no)||{};
+    const w=workflowOf(o), stage=state.stages.find(s=>s.stage_no===w.current_stage_no)||{};
     const spks=o.order_spks||[], qty=spks.reduce((n,x)=>n+Number(x.spk_records?.quantity||0),0);
     const overdue=o.deadline && new Date(o.deadline+"T23:59:59")<new Date() && w.status!=="completed";
     const stageRecord=(o.order_stage_records||[]).find(r=>r.stage_no===w.current_stage_no)||{};
@@ -70,7 +76,7 @@
   }
   function openDetail(id) {
     const o=state.orders.find(x=>x.id===id); if(!o)return;
-    const w=o.order_workflows?.[0]||{};
+    const w=workflowOf(o);
     const linked=(o.order_spks||[]).map(x=>x.spk_records).filter(Boolean);
     const stages=state.stages.map(s=>{
       const r=(o.order_stage_records||[]).find(x=>x.stage_no===s.stage_no)||{};
@@ -98,7 +104,7 @@
     } finally { button.disabled=false; }
   }
   async function advance(id) {
-    const o=state.orders.find(x=>x.id===id), w=o?.order_workflows?.[0]; if(!o||!w)return;
+    const o=state.orders.find(x=>x.id===id), w=workflowOf(o); if(!o||!w.current_stage_no)return;
     const current=state.stages.find(s=>s.stage_no===w.current_stage_no);
     if(!current)return;
     if(current.requires_approval) {
