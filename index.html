@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f4f6f8">
   <title>SPK Generator</title>
-  <link rel="stylesheet" href="styles.css?v=20261216-purchase-summary-v1">
+  <link rel="stylesheet" href="styles.css?v=20261216-purchase-summary-form-v2">
   <link rel="stylesheet" href="kanban.css?v=20261214-card-comments-v1">
 </head>
 <body>
@@ -451,47 +451,43 @@
     <div class="invoice-layout">
       <section class="invoice-editor-card" id="invoiceEditor" aria-label="Form rincian pembelian">
         <div class="invoice-card-head">
-          <div><p class="eyebrow">FORMULIR</p><h2>Informasi pembelian</h2></div>
-          <span class="invoice-number">Nomor transaksi</span>
+          <div><p class="eyebrow">FORMULIR</p><h2>Data Pembelian</h2></div>
         </div>
-        <label class="invoice-logo-picker">Logo arsip (opsional)
-          <select id="invLogoSelect" aria-label="Pilih logo arsip dari logo SPK"><option value="">Pilih logo arsip (opsional)</option></select>
-          <small>Daftar logo mengikuti logo yang tersimpan pada modul SPK.</small>
-        </label>
-        <div class="invoice-form-grid">
-          <label>Nomor transaksi<input id="invNumber" maxlength="64" placeholder="Nomor transaksi"></label>
-          <label>Tanggal pembelian<input id="invDate" type="date"></label>
-          <label>Metode pembayaran<input id="invPayment" maxlength="80" placeholder="Transfer bank / tunai"></label>
-          <label>Sales / admin<input id="invSales" maxlength="160" placeholder="Nama sales"></label>
-          <label>Nama customer <span class="req">*</span><input id="invCustomer" maxlength="200" placeholder="Nama pemesan / perusahaan"></label>
-          <label>Nomor telepon<input id="invPhone" maxlength="80" placeholder="Nomor WhatsApp / telepon"></label>
+        <div class="invoice-form-grid purchase-summary-form-grid">
+          <label>Tanggal Pembelian<input id="invDate" type="date"></label>
+          <label>Nama Customer <span class="req">*</span><input id="invCustomer" maxlength="200" placeholder="Nama pembeli / perusahaan"></label>
         </div>
-        <div class="invoice-section-head">
-          <div><p class="eyebrow">PEMBELIAN</p><h2>Daftar item pembelian</h2></div>
+        <div class="purchase-summary-legacy-fields" hidden aria-hidden="true">
+          <input id="invNumber" type="hidden" maxlength="64">
+          <select id="invLogoSelect" aria-label="Logo arsip lama"><option value="">Tidak digunakan</option></select>
+          <input id="invPayment" type="hidden" maxlength="80">
+          <input id="invSales" type="hidden" maxlength="160">
+          <input id="invPhone" type="hidden" maxlength="80">
+          <input id="invDownPayment" type="hidden" value="0">
+          <textarea id="invNotes" maxlength="5000"></textarea>
+          <input id="invBank" type="hidden" maxlength="300">
+        </div>
+        <div class="invoice-section-head purchase-summary-items-head">
+          <div><p class="eyebrow">ITEM</p><h2>Rincian Barang / Layanan</h2></div>
           <span id="invoiceItemCount" class="invoice-item-count">3 baris</span>
         </div>
-        <div class="invoice-item-head">
-          <span>Rincian pembelian</span><span>Qty</span><span>Harga satuan (Rp)</span><span></span>
+        <div class="invoice-item-head purchase-summary-item-head">
+          <span>Nama barang / rincian</span><span>Qty</span><span>Harga satuan (Rp)</span><span></span>
         </div>
         <div id="invoiceItemRows" class="invoice-item-rows"></div>
-        <button class="btn invoice-add-item" id="invoiceAddItemBtn" type="button">＋ Tambah item pembelian</button>
+        <button class="btn invoice-add-item" id="invoiceAddItemBtn" type="button">＋ Tambah rincian</button>
 
-        <div class="invoice-section-head">
-          <div><p class="eyebrow">TOTAL</p><h2>Ringkasan pembelian</h2></div>
+        <div class="invoice-section-head purchase-summary-total-head">
+          <div><p class="eyebrow">TOTAL</p><h2>Total Pembelian</h2></div>
         </div>
-        <div class="invoice-payment-grid">
-          <label>Diskon (Rp)<input id="invDiscount" type="number" min="0" step="1" value="0" inputmode="numeric"></label>
-          <label>Uang muka / DP (Rp)<input id="invDownPayment" type="number" min="0" step="1" value="0" inputmode="numeric"></label>
+        <div class="invoice-payment-grid purchase-summary-discount-grid">
+          <label>Diskon (opsional, Rp)<input id="invDiscount" type="number" min="0" step="1" value="0" inputmode="numeric"></label>
         </div>
-        <div class="invoice-editor-totals">
+        <div class="invoice-editor-totals purchase-summary-editor-totals">
           <div><span>Subtotal</span><strong id="invoiceEditSubtotal">Rp 0</strong></div>
           <div><span>Diskon</span><strong id="invoiceEditDiscount">Rp 0</strong></div>
-          <div class="grand"><span>Total Pembelian</span><strong id="invoiceEditGrand">Rp 0</strong></div>
-          <div><span>Uang Muka</span><strong id="invoiceEditDp">Rp 0</strong></div>
-          <div class="outstanding"><span>Sisa Pembayaran</span><strong id="invoiceEditOutstanding">Rp 0</strong></div>
+          <div class="grand"><span>TOTAL PEMBELIAN</span><strong id="invoiceEditGrand">Rp 0</strong></div>
         </div>
-        <label class="invoice-field-block">Catatan internal<textarea id="invNotes" maxlength="5000" rows="5" placeholder="Ketentuan pengerjaan, jumlah revisi, format file akhir, dan catatan lain…"></textarea></label>
-        <label class="invoice-field-block">Informasi rekening<input id="invBank" maxlength="300" placeholder="Nama bank, nomor rekening, dan pemilik rekening"></label>
 
         <div class="invoice-history-card">
           <div class="invoice-card-head">
@@ -551,7 +547,7 @@
   <script src="cloud.js?v=20261214-cloud-no-session-init-v1" defer></script>
   <script src="accessories.js" defer></script>
   <script src="delivery.js?v=20261111" defer></script>
-  <script src="invoice.js?v=20261216-purchase-summary-v1" defer></script>
+  <script src="invoice.js?v=20261216-purchase-summary-form-v2" defer></script>
   <script src="script.js" defer></script>
   <script src="kanban.js?v=20261214-card-comments-v1" defer></script>
 </body>
