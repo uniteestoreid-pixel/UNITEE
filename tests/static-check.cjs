@@ -46,6 +46,32 @@ assert.match(legacyGuardMigration, /CREATE OR REPLACE FUNCTION public\.save_spk_
   'The guarded client RPC must delegate to the legacy save function so both paths share one lock');
 
 
+// SPK form validation and export-feedback regressions.
+assert.match(script, /if \(orderDate && deadline && deadline < orderDate\)/,
+  'Deadline must not be earlier than the order date');
+assert.match(script, /const invalidSize = \$\$\("\.size"\)\.find/,
+  'Invalid fractional and negative size quantities must be detected explicitly');
+assert.match(script, /classList\.toggle\("size-input-invalid", invalid\)/,
+  'Invalid size inputs must remain visible as errors instead of silently becoming zero');
+assert.match(script, /async function printCurrentSpk\(button\)\s*\{\s*const validationError = validateForm\(\);[\s\S]*?toast\(validationError, "error"\)/,
+  'Print and PDF must explain validation errors before starting the print flow');
+assert.match(script, /\$\("#jpgBtn"\)\.addEventListener\("click",[\s\S]*?const validationError = validateForm\(\);[\s\S]*?toast\(validationError, "error"\)/,
+  'JPG export must explain validation errors before starting the export flow');
+assert.doesNotMatch(script, /if \(!Number\.isSafeInteger\(Number\(input\.value\)\) \|\| Number\(input\.value\) < 0\) input\.value = "0"/,
+  'Changing an invalid size input must not silently overwrite it with zero');
+assert.match(css, /\[hidden\]\s*\{\s*display:\s*none !important;/,
+  'Native hidden attributes must take precedence over generic input display rules');
+assert.doesNotMatch(html, /id="customer"[^>]*value="unitee"|id="order"[^>]*value="Diponegoro"|id="material"[^>]*value="Emblos"|id="colour"[^>]*value="Hitam"/,
+  'A new SPK must not begin with sample order data');
+assert.match(html, /src="assets\/unitee-logo\.png"/,
+  'Accessory SPK must use the logo bundled with the website');
+assert.doesNotMatch(html, /cdn\.phototourl\.com/,
+  'Accessory SPK must not depend on the third-party logo host');
+assert.match(build, /assets\/unitee-logo\.png/,
+  'Static production builds must include the locally bundled accessory logo');
+assert.match(build, /fs\.mkdirSync\(path\.dirname\(target\), \{ recursive: true \}\)/,
+  'Static builds must create nested asset directories before copying files');
+
 const pkg = JSON.parse(read('package.json'));
 
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
