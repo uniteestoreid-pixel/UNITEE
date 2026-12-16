@@ -26,7 +26,7 @@
       return match ? Math.max(highest, Number(match[1])) : highest;
     }, 100000);
     const nextSequence = Math.max(100000, savedSequence, previousSequence) + 1;
-    if (nextSequence > 999999) throw new Error("Nomor invoice enam digit sudah mencapai batas maksimum.");
+    if (nextSequence > 999999) throw new Error("Nomor transaksi enam digit sudah mencapai batas maksimum.");
     localStorage.setItem(LOCAL_COUNTER_KEY, String(nextSequence));
     return "UCA/" + localDateIso().replaceAll("-", "") + "/" + String(nextSequence).padStart(6, "0");
   }
@@ -39,9 +39,9 @@
     if (error) throw error;
     const invoiceNo = String(data || "");
     if (!/^UCA\/\d{8}\/\d{6}$/.test(invoiceNo)) {
-      throw new Error("Nomor invoice dari server tidak sesuai format. Coba muat ulang halaman.");
+      throw new Error("Nomor transaksi dari server tidak sesuai format. Coba muat ulang halaman.");
     }
-    if (!contextStillMatches(context)) throw new Error("Workspace berubah saat nomor invoice dibuat. Coba lagi.");
+    if (!contextStillMatches(context)) throw new Error("Workspace berubah saat nomor transaksi dibuat. Coba lagi.");
     return invoiceNo;
   }
   function formatMoney(amount) {
@@ -158,28 +158,10 @@
     if (selectedId && !logos.some(logo => logo.id === selectedId) && savedSnapshot?.id === selectedId) {
       const option = document.createElement("option");
       option.value = savedSnapshot.id;
-      option.textContent = (savedSnapshot.label || "Logo tersimpan") + " (tersimpan di invoice)";
+      option.textContent = (savedSnapshot.label || "Logo tersimpan") + " (tersimpan di arsip lama)";
       select.append(option);
     }
     select.value = selectedId || "";
-  }
-  function updateLogoPreview() {
-    const selected = state.selectedLogoSnapshot?.id
-      ? state.selectedLogoSnapshot
-      : selectedInvoiceLogo();
-    const image = $("#invPreviewLogo");
-    const fallback = $("#invPreviewLogoFallback");
-    if (selected?.dataUrl) {
-      image.src = selected.dataUrl;
-      image.alt = "Logo " + (selected.label || "perusahaan");
-      image.hidden = false;
-      fallback.hidden = true;
-    } else {
-      image.removeAttribute("src");
-      image.alt = "";
-      image.hidden = true;
-      fallback.hidden = false;
-    }
   }
   async function restoreLogoSnapshot(record) {
     const localSnapshot = record.selected_logo_snapshot && typeof record.selected_logo_snapshot === "object"
@@ -212,17 +194,9 @@
     }
     state.selectedLogoSnapshot = snapshot;
     renderLogoChoices(snapshot?.id || "", snapshot);
-    updateLogoPreview();
   }
   async function selectInvoiceLogo() {
-    const selected = selectedInvoiceLogo();
-    state.selectedLogoSnapshot = logoSnapshot(selected);
-    if (state.selectedLogoSnapshot?.storagePath
-      && window.SpkCloud?.isActive?.() && typeof window.SpkCloud.signPath === "function") {
-      try { state.selectedLogoSnapshot.dataUrl = await window.SpkCloud.signPath(state.selectedLogoSnapshot.storagePath); }
-      catch (error) { status("Logo dipilih, tetapi gambarnya belum bisa dimuat. Muat ulang workspace lalu coba lagi.", true); }
-    }
-    updateLogoPreview();
+    state.selectedLogoSnapshot = logoSnapshot(selectedInvoiceLogo());
   }
   function addItemRow(item = {}) {
     const row = document.createElement("div");
@@ -249,7 +223,7 @@
     remove.type = "button";
     remove.className = "invoice-remove-row";
     remove.textContent = "Hapus";
-    remove.setAttribute("aria-label", "Hapus item invoice");
+    remove.setAttribute("aria-label", "Hapus item pembelian");
     remove.addEventListener("click", () => {
       if ($("#invoiceItemRows").children.length <= 1) {
         row.querySelector('[data-invoice-field="description"]').value = "";
@@ -297,7 +271,7 @@
         line_total: Number.isSafeInteger(lineTotal) ? lineTotal : 0
       });
     });
-    if (shouldValidate && (!items.length || items.length > 30)) throw new Error("Isi minimal satu item dan maksimal 30 item invoice.");
+    if (shouldValidate && (!items.length || items.length > 30)) throw new Error("Isi minimal satu item dan maksimal 30 baris rincian.");
     return items;
   }
   function calculate(items) {
@@ -311,6 +285,16 @@
     const body = $("#invPreviewRows");
     body.replaceChildren();
     const shown = items.filter(item => item.description || item.unit_price);
+    if (!shown.length) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 5;
+      cell.className = "purchase-summary-empty";
+      cell.textContent = "Belum ada rincian pembelian.";
+      row.append(cell);
+      body.append(row);
+      return;
+    }
     shown.forEach((item, index) => {
       const row = document.createElement("tr");
       const cells = [
@@ -329,41 +313,23 @@
       });
       body.append(row);
     });
-    for (let i = shown.length; i < 4; i++) {
-      const row = document.createElement("tr");
-      for (let j = 0; j < 5; j++) {
-        const cell = document.createElement("td");
-        cell.innerHTML = "&nbsp;";
-        row.append(cell);
-      }
-      body.append(row);
-    }
   }
   function updatePreview() {
     if (!$("#invoiceDocument")) return;
     const items = readItems(false);
     const totals = calculate(items);
-    text("#invPreviewNo", value("#invNumber"));
     text("#invPreviewDate", formatDate(value("#invDate")));
-    text("#invPreviewPayment", value("#invPayment"));
-    text("#invPreviewSales", value("#invSales"));
     text("#invPreviewCustomer", value("#invCustomer"));
-    text("#invPreviewPhone", value("#invPhone"));
     text("#invPreviewSubtotal", money(totals.subtotal));
-    text("#invPreviewDiscount", totals.discount ? money(totals.discount) : "—");
+    text("#invPreviewDiscount", money(totals.discount));
     text("#invPreviewGrandTotal", money(totals.grandTotal));
-    text("#invPreviewDownPayment", totals.downPayment ? money(totals.downPayment) : "—");
-    text("#invPreviewOutstanding", money(totals.outstanding));
-    text("#invPreviewWords", terbilang(totals.grandTotal));
-    text("#invPreviewBank", value("#invBank"));
-    $("#invPreviewNotes").textContent = value("#invNotes") || "—";
+    const discountRow = $("#invPreviewDiscountRow");
+    if (discountRow) discountRow.hidden = totals.discount <= 0;
     text("#invoiceEditSubtotal", money(totals.subtotal));
     text("#invoiceEditDiscount", money(totals.discount));
     text("#invoiceEditGrand", money(totals.grandTotal));
     text("#invoiceEditDp", money(totals.downPayment));
     text("#invoiceEditOutstanding", money(totals.outstanding));
-    text("#invPreviewSignDate", formatDate(value("#invDate")) + " · Dibuat Oleh");
-    updateLogoPreview();
     renderPreviewRows(items);
   }
   async function startNew(showMessage = true, reserveNumber = true) {
@@ -384,29 +350,28 @@
     $("#invBank").value = "REK BCA No. 013 2718111 - a.n KIRANA ENDHITA SATYANI";
     $("#invoiceItemRows").replaceChildren();
     for (let i = 0; i < 3; i++) addItemRow();
-    $("#invoiceSaveBtn").textContent = "Simpan Invoice";
+    $("#invoiceSaveBtn").textContent = "Simpan Rincian";
     updatePreview();
     if (reserveNumber) {
-      status("Menyiapkan nomor invoice berikutnya…");
+      status("Menyiapkan nomor transaksi berikutnya…");
       try {
         const invoiceNo = await makeInvoiceNo();
         if (numberRequest !== state.numberRequest) return;
         $("#invNumber").value = invoiceNo;
         updatePreview();
-        if (showMessage) status("Invoice " + invoiceNo + " siap. Simpan ke arsip atau cetak PDF.");
+        if (showMessage) status("Rincian " + invoiceNo + " siap. Simpan ke arsip atau cetak tabel PDF.");
       } catch (error) {
-        if (numberRequest === state.numberRequest) status(error.message || "Nomor invoice gagal dibuat.", true);
+        if (numberRequest === state.numberRequest) status(error.message || "Nomor transaksi gagal dibuat.", true);
       }
     } else if (showMessage) {
-      status("Invoice siap. Nomor akan dibuat saat membuka invoice baru.");
+      status("Rincian pembelian siap. Nomor transaksi dibuat saat membuka rincian baru.");
     }
   }
   function validate() {
-    if (!value("#invNumber")) throw new Error("Nomor invoice wajib diisi.");
-    if (!value("#invDate")) throw new Error("Tanggal invoice wajib diisi.");
+    if (!value("#invNumber")) throw new Error("Nomor transaksi wajib diisi.");
+    if (!value("#invDate")) throw new Error("Tanggal pembelian wajib diisi.");
     if (!value("#invCustomer")) throw new Error("Nama customer wajib diisi.");
     const selectedLogo = state.selectedLogoSnapshot?.id ? state.selectedLogoSnapshot : selectedInvoiceLogo();
-    if (!selectedLogo?.id) throw new Error("Pilih logo dari daftar logo SPK sebelum menyimpan atau mencetak invoice.");
     const items = readItems(true);
     const totals = calculate(items);
     if (![totals.subtotal, totals.discount, totals.grandTotal, totals.downPayment].every(Number.isSafeInteger)) {
@@ -469,7 +434,7 @@
       state.userId = null;
       state.records = localRecords();
       renderHistory();
-      status("Mode lokal: invoice tersimpan di browser ini. Login dan pilih workspace untuk arsip bersama.");
+      status("Mode lokal: rincian pembelian tersimpan di browser ini. Login dan pilih workspace untuk arsip bersama.");
       return;
     }
     const token = makeId();
@@ -488,16 +453,16 @@
     state.userId = context.userId;
     state.records = result.data || [];
     renderHistory();
-    status("Arsip invoice desain workspace berhasil dimuat.");
+    status("Arsip rincian pembelian workspace berhasil dimuat.");
   }
   function renderHistory() {
     const target = $("#invoiceHistory");
     target.replaceChildren();
-    $("#invoiceHistoryCount").textContent = state.records.length + " invoice";
+    $("#invoiceHistoryCount").textContent = state.records.length + " rincian";
     if (!state.records.length) {
       const empty = document.createElement("div");
       empty.className = "invoice-empty-state";
-      empty.textContent = "Belum ada invoice pemesanan desain tersimpan.";
+      empty.textContent = "Belum ada rincian pembelian tersimpan.";
       target.append(empty);
       return;
     }
@@ -507,7 +472,7 @@
       const info = document.createElement("div");
       info.className = "invoice-history-info";
       const title = document.createElement("strong");
-      title.textContent = record.invoice_no || "Invoice";
+      title.textContent = record.invoice_no || "Rincian";
       const meta = document.createElement("span");
       meta.textContent = [record.customer_name, formatDate(record.invoice_date), money(record.grand_total)].filter(Boolean).join(" · ");
       const actions = document.createElement("div");
@@ -545,26 +510,26 @@
     (Array.isArray(record.items) && record.items.length ? record.items : [{}]).forEach(item => addItemRow({
       description: item.description, quantity: item.quantity, unit_price: item.unit_price
     }));
-    $("#invoiceSaveBtn").textContent = "Perbarui Invoice";
+    $("#invoiceSaveBtn").textContent = "Perbarui Rincian";
     await restoreLogoSnapshot(record);
     updatePreview();
-    status((record.invoice_no || "Invoice") + " dibuka. Perubahan masuk ke arsip setelah disimpan.");
+    status("Rincian " + (record.invoice_no || "") + " dibuka. Perubahan masuk ke arsip setelah disimpan.");
   }
   async function openRecord(id) {
     if (state.saving || state.printing) return;
     const context = getContext();
     if (!context) {
       const record = state.records.find(item => item.id === id);
-      if (!record) return status("Invoice tidak ditemukan.", true);
+      if (!record) return status("Rincian pembelian tidak ditemukan.", true);
       await fillRecord(record);
       return;
     }
-    status("Membuka invoice…");
+    status("Membuka rincian pembelian…");
     const result = await context.client.from(TABLE).select("*")
       .eq("id", id).eq("workspace_id", context.workspaceId).is("deleted_at", null).maybeSingle();
-    if (result.error) return status(result.error.message || "Invoice gagal dibuka.", true);
-    if (!result.data) return status("Invoice tidak ditemukan atau sudah diarsipkan.", true);
-    if (!contextStillMatches(context)) return status("Workspace berubah. Pilih workspace kembali sebelum membuka invoice.", true);
+    if (result.error) return status(result.error.message || "Rincian pembelian gagal dibuka.", true);
+    if (!result.data) return status("Rincian pembelian tidak ditemukan atau sudah diarsipkan.", true);
+    if (!contextStillMatches(context)) return status("Workspace berubah. Pilih workspace kembali sebelum membuka rincian pembelian.", true);
     await fillRecord(result.data);
   }
   async function saveRecord() {
@@ -596,8 +561,8 @@
             .select("*").single();
         }
         if (result.error) throw result.error;
-        if (!result.data) throw new Error("Invoice berubah di sesi lain. Muat ulang arsip lalu buka kembali sebelum menyimpan.");
-        if (!contextStillMatches(context)) throw new Error("Workspace berubah saat invoice disimpan. Buka kembali invoice di workspace aktif.");
+        if (!result.data) throw new Error("Rincian pembelian berubah di sesi lain. Muat ulang arsip lalu buka kembali sebelum menyimpan.");
+        if (!contextStillMatches(context)) throw new Error("Workspace berubah saat rincian disimpan. Buka kembali rincian di workspace aktif.");
         await fillRecord(result.data);
         await loadRecords();
         status(result.data.invoice_no + " berhasil disimpan ke arsip workspace.");
@@ -630,12 +595,12 @@
     } finally {
       state.saving = false;
       setBusy(false);
-      button.textContent = state.activeId ? "Perbarui Invoice" : "Simpan Invoice";
+      button.textContent = state.activeId ? "Perbarui Rincian" : "Simpan Rincian";
     }
   }
   async function archiveRecord(record) {
     if (state.saving || state.printing) return;
-    if (!confirm("Arsipkan invoice " + record.invoice_no + "? Invoice disembunyikan dari arsip aktif, bukan dihapus permanen.")) return;
+    if (!confirm("Arsipkan rincian " + record.invoice_no + "? Rincian disembunyikan dari arsip aktif, bukan dihapus permanen.")) return;
     let context;
     try { context = getContext(); } catch (error) { status(error.message, true); return; }
     state.saving = true;
@@ -649,7 +614,7 @@
           .eq("version", Number(record.version) || 1).is("deleted_at", null)
           .select("id").maybeSingle();
         if (result.error) throw result.error;
-        if (!result.data) throw new Error("Invoice berubah di sesi lain. Muat ulang arsip terlebih dahulu.");
+        if (!result.data) throw new Error("Rincian pembelian berubah di sesi lain. Muat ulang arsip terlebih dahulu.");
       } else {
         saveLocalRecords(localRecords().filter(item => item.id !== record.id));
         if (state.activeId === record.id) await startNew(false);
@@ -657,48 +622,12 @@
       await loadRecords();
       if (state.activeId === record.id) await startNew(false);
       status(record.invoice_no + " berhasil diarsipkan.");
-    } catch (error) { status(error.message || "Invoice gagal diarsipkan.", true); }
+    } catch (error) { status(error.message || "Rincian pembelian gagal diarsipkan.", true); }
     finally { state.saving = false; setBusy(false); }
   }
   function validateForPrint() {
     try { validate(); return true; }
     catch (error) { status(error.message, true); return false; }
-  }
-  function waitForImage(image, timeout = 10000) {
-    if (!image || image.hidden || !image.getAttribute("src")) return Promise.resolve(false);
-    const ready = () => image.complete && image.naturalWidth > 0;
-    if (image.complete) return Promise.resolve(ready());
-    return new Promise(resolve => {
-      let timer;
-      let settled = false;
-      const finish = success => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        image.removeEventListener("load", onLoad);
-        image.removeEventListener("error", onError);
-        resolve(Boolean(success && ready()));
-      };
-      const onLoad = () => finish(true);
-      const onError = () => finish(false);
-      image.addEventListener("load", onLoad);
-      image.addEventListener("error", onError);
-      timer = setTimeout(() => finish(ready()), timeout);
-    });
-  }
-  async function prepareLogoForPrint() {
-    let selected = state.selectedLogoSnapshot?.id ? state.selectedLogoSnapshot : selectedInvoiceLogo();
-    if (!selected?.id) throw new Error("Pilih logo dari daftar logo SPK terlebih dahulu.");
-    const image = $("#invPreviewLogo");
-    updateLogoPreview();
-    if (await waitForImage(image)) return;
-    if (selected.storagePath && window.SpkCloud?.isActive?.() && typeof window.SpkCloud.signPath === "function") {
-      selected = { ...selected, dataUrl: await window.SpkCloud.signPath(selected.storagePath) };
-      state.selectedLogoSnapshot = selected;
-      updateLogoPreview();
-      if (await waitForImage(image)) return;
-    }
-    throw new Error("Gambar logo belum berhasil dimuat. Muat ulang workspace atau pilih logo lain, lalu coba cetak kembali.");
   }
   async function printDocument() {
     if (state.printing || state.saving || !validateForPrint()) return;
@@ -707,13 +636,12 @@
     const originalTitle = document.title;
     try {
       updatePreview();
-      await prepareLogoForPrint();
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      document.title = (value("#invNumber") + " " + value("#invCustomer") + " Invoice")
+      document.title = (value("#invCustomer") + " Rincian Pembelian")
         .replace(/[\\/:*?"<>|]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
-      status("Invoice siap dicetak. Pilih “Simpan sebagai PDF” pada dialog cetak.");
+      status("Tabel rincian pembelian siap dicetak. Pilih “Simpan sebagai PDF” pada dialog cetak.");
       window.print();
-    } catch (error) { status("Invoice tidak dapat disiapkan untuk dicetak: " + (error.message || error), true); }
+    } catch (error) { status("Tabel rincian pembelian tidak dapat disiapkan untuk dicetak: " + (error.message || error), true); }
     finally {
       document.title = originalTitle;
       state.printing = false;
@@ -736,7 +664,7 @@
       await loadRecords();
       if (!state.activeId && !value("#invNumber")) await startNew(false);
     } catch (error) {
-      status(error.message || "Arsip invoice gagal dimuat.", true);
+      status(error.message || "Arsip rincian pembelian gagal dimuat.", true);
     }
     window.scrollTo?.({ top: 0, behavior: "smooth" });
   }
@@ -753,7 +681,7 @@
     $("#invoiceEditor").addEventListener("change", updatePreview);
     $("#invLogoSelect").addEventListener("change", () => { void selectInvoiceLogo(); });
     $("#invoiceAddItemBtn").addEventListener("click", () => {
-      if ($("#invoiceItemRows").children.length >= 30) return status("Maksimal 30 item invoice.", true);
+      if ($("#invoiceItemRows").children.length >= 30) return status("Maksimal 30 item pembelian.", true);
       addItemRow();
       updatePreview();
     });
@@ -810,7 +738,7 @@
         const downPayment = Number(row.down_payment) || 0;
         if (![subtotal, discount, grandTotal, downPayment].every(Number.isSafeInteger)
           || discount > subtotal || grandTotal !== Math.max(0, subtotal - discount)
-          || downPayment > grandTotal) throw new Error("Nilai total invoice tidak valid.");
+          || downPayment > grandTotal) throw new Error("Nilai total pembelian tidak valid.");
         const copy = {
           workspace_id: context.workspaceId,
           invoice_no: String(row.invoice_no).slice(0, 64),
@@ -847,12 +775,11 @@
 
   bind();
   void startNew(false, false);
-  loadRecords().catch(error => status(error.message || "Arsip invoice gagal dimuat.", true));
+  loadRecords().catch(error => status(error.message || "Arsip rincian pembelian gagal dimuat.", true));
   window.addEventListener("spkcloud:loaded", () => {
     const selectedId = state.selectedLogoSnapshot?.id || value("#invLogoSelect");
     renderLogoChoices(selectedId);
     if (selectedId && getSpkLogos().some(logo => logo.id === selectedId)) void selectInvoiceLogo();
-    else updateLogoPreview();
     loadRecords().catch(error => status(error.message || "Arsip invoice gagal dimuat.", true));
   });
   window.SpkInvoice = { importRecords, exportLocalRecords, refresh: loadRecords };

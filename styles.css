@@ -5113,3 +5113,281 @@ body.invoice-mode .header-actions > :not(#accountMenuBtn) { display:none !import
   }
   body.invoice-mode .invoice-sign-line { height: 8mm !important; }
 }
+
+
+/* Purchase-only summary preview: no invoice masthead, bank details or signatures. */
+.invoice-logo-picker { display:none !important; }
+.invoice-document.purchase-summary-document {
+  box-sizing:border-box;
+  width:100%;
+  max-width:850px;
+  min-height:0;
+  height:auto;
+  margin:0 auto;
+  padding:0;
+  border:0;
+  aspect-ratio:auto;
+  overflow:visible;
+  background:transparent;
+  box-shadow:none;
+  color:#17212b;
+  font-family:Arial, Helvetica, sans-serif;
+}
+.purchase-summary-frame {
+  box-sizing:border-box;
+  width:100%;
+  height:auto;
+  min-height:0;
+  max-height:none;
+  padding:26px;
+  border:1px solid #cbd5df;
+  border-radius:8px;
+  background:#fff;
+  color:#17212b;
+  overflow:visible;
+}
+.purchase-summary-header {
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:24px;
+  padding:0 0 18px;
+  margin:0 0 20px;
+  border-bottom:2px solid #17212b;
+}
+.purchase-summary-heading p {
+  margin:0 0 7px;
+  color:#64748b;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.12em;
+}
+.purchase-summary-heading h2 {
+  margin:0;
+  color:#111827;
+  font-size:22px;
+  line-height:1.2;
+  letter-spacing:.015em;
+}
+.purchase-summary-meta {
+  display:grid;
+  gap:7px;
+  min-width:170px;
+  font-size:11px;
+}
+.purchase-summary-meta > div {
+  display:grid;
+  grid-template-columns:58px minmax(0,1fr);
+  gap:9px;
+}
+.purchase-summary-meta span { color:#64748b; }
+.purchase-summary-meta strong {
+  min-width:0;
+  color:#111827;
+  font-weight:700;
+  overflow-wrap:anywhere;
+}
+.purchase-summary-table {
+  width:100%;
+  border-collapse:collapse;
+  table-layout:fixed;
+  font-size:11px;
+}
+.purchase-summary-table .inv-col-no { width:7%; }
+.purchase-summary-table .inv-col-name { width:43%; }
+.purchase-summary-table .inv-col-qty { width:10%; }
+.purchase-summary-table .inv-col-price { width:20%; }
+.purchase-summary-table .inv-col-total { width:20%; }
+.purchase-summary-table th,
+.purchase-summary-table td {
+  border:1px solid #65717d;
+  padding:10px 9px;
+  line-height:1.35;
+  vertical-align:middle;
+  overflow-wrap:anywhere;
+}
+.purchase-summary-table thead th {
+  background:#eef2f6;
+  color:#17212b;
+  font-size:10px;
+  font-weight:800;
+  text-align:center;
+}
+.purchase-summary-table tbody td:first-child { text-align:center; }
+.purchase-summary-table tbody td:nth-child(3) { text-align:center; }
+.purchase-summary-table tbody td:nth-child(4),
+.purchase-summary-table tbody td:nth-child(5) {
+  text-align:right;
+  white-space:nowrap;
+}
+.purchase-summary-table tbody tr:nth-child(even) { background:#fafbfc; }
+.purchase-summary-table .purchase-summary-empty {
+  padding:18px;
+  color:#7b8794;
+  text-align:center;
+}
+.purchase-summary-table tfoot th,
+.purchase-summary-table tfoot td {
+  padding:9px;
+  text-align:right;
+  background:#fff;
+}
+.purchase-summary-table tfoot th {
+  font-weight:700;
+}
+.purchase-summary-table tfoot td {
+  width:20%;
+  font-weight:700;
+  white-space:nowrap;
+}
+.purchase-summary-table tfoot .purchase-summary-grand th,
+.purchase-summary-table tfoot .purchase-summary-grand td {
+  border-top:2px solid #17212b;
+  background:#eef2f6;
+  color:#111827;
+  font-size:13px;
+  font-weight:900;
+  padding-top:12px;
+  padding-bottom:12px;
+}
+.purchase-summary-table tr[hidden] { display:none !important; }
+
+@media (max-width: 820px) {
+  .purchase-summary-frame { padding:16px; }
+  .purchase-summary-header { align-items:flex-start; flex-direction:column; gap:12px; }
+  .purchase-summary-meta { width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .purchase-summary-meta > div { grid-template-columns:1fr; gap:3px; }
+}
+@media (max-width: 520px) {
+  .purchase-summary-frame { padding:10px; }
+  .purchase-summary-heading h2 { font-size:17px; }
+  .purchase-summary-table { font-size:9px; }
+  .purchase-summary-table th,
+  .purchase-summary-table td { padding:6px 4px; }
+  .purchase-summary-table .inv-col-name { width:39%; }
+  .purchase-summary-table .inv-col-qty { width:10%; }
+  .purchase-summary-table .inv-col-price { width:22%; }
+  .purchase-summary-table .inv-col-total { width:22%; }
+}
+
+/* Print only the purchase summary table on a clean A4 portrait sheet. */
+@page invoice-a4 { size:210mm 297mm; margin:10mm; }
+@media print {
+  html,
+  body,
+  body.invoice-mode {
+    box-sizing:border-box !important;
+    width:210mm !important;
+    min-width:0 !important;
+    max-width:210mm !important;
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    margin:0 !important;
+    padding:0 !important;
+    overflow:visible !important;
+    background:#fff !important;
+  }
+  body.invoice-mode .app-header,
+  body.invoice-mode .page-nav,
+  body.invoice-mode .mode-notice,
+  body.invoice-mode .cloud-panel,
+  body.invoice-mode .invoice-page-head,
+  body.invoice-mode .invoice-status,
+  body.invoice-mode .invoice-editor-card,
+  body.invoice-mode .invoice-preview-toolbar,
+  body.invoice-mode .app {
+    display:none !important;
+  }
+  body.invoice-mode #invoicePage {
+    page:invoice-a4 !important;
+    display:block !important;
+    position:static !important;
+    box-sizing:border-box !important;
+    width:100% !important;
+    max-width:none !important;
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    margin:0 !important;
+    padding:0 !important;
+    overflow:visible !important;
+  }
+  body.invoice-mode .invoice-layout,
+  body.invoice-mode .invoice-preview-side {
+    display:block !important;
+    box-sizing:border-box !important;
+    width:100% !important;
+    max-width:none !important;
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    margin:0 !important;
+    padding:0 !important;
+    border:0 !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+    overflow:visible !important;
+  }
+  body.invoice-mode #invoiceDocument.purchase-summary-document {
+    page:invoice-a4 !important;
+    display:block !important;
+    box-sizing:border-box !important;
+    width:100% !important;
+    max-width:none !important;
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    margin:0 !important;
+    padding:0 !important;
+    border:0 !important;
+    aspect-ratio:auto !important;
+    box-shadow:none !important;
+    overflow:visible !important;
+    background:#fff !important;
+  }
+  body.invoice-mode .purchase-summary-frame {
+    box-sizing:border-box !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    padding:8mm !important;
+    border:1px solid #111 !important;
+    border-radius:0 !important;
+    overflow:visible !important;
+    break-inside:auto !important;
+    page-break-inside:auto !important;
+    box-shadow:none !important;
+  }
+  body.invoice-mode .purchase-summary-header {
+    margin-bottom:6mm !important;
+    padding-bottom:4mm !important;
+    break-inside:avoid !important;
+    page-break-inside:avoid !important;
+  }
+  body.invoice-mode .purchase-summary-heading h2 { font-size:17pt !important; }
+  body.invoice-mode .purchase-summary-meta { font-size:9pt !important; }
+  body.invoice-mode .purchase-summary-table {
+    width:100% !important;
+    font-size:9pt !important;
+    break-inside:auto !important;
+    page-break-inside:auto !important;
+  }
+  body.invoice-mode .purchase-summary-table thead { display:table-header-group !important; }
+  body.invoice-mode .purchase-summary-table tr {
+    break-inside:avoid !important;
+    page-break-inside:avoid !important;
+  }
+  body.invoice-mode .purchase-summary-table th,
+  body.invoice-mode .purchase-summary-table td {
+    padding:2.2mm !important;
+    line-height:1.25 !important;
+    -webkit-print-color-adjust:exact !important;
+    print-color-adjust:exact !important;
+  }
+  body.invoice-mode .purchase-summary-table tfoot .purchase-summary-grand th,
+  body.invoice-mode .purchase-summary-table tfoot .purchase-summary-grand td {
+    font-size:11pt !important;
+  }
+}
