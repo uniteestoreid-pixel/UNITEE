@@ -273,10 +273,16 @@
   }
   function calculate(items) {
     const subtotal = items.reduce((sum, item) => sum + (Number(item.line_total) || 0), 0);
-    const discount = Math.max(0, Number($("#invDiscount").value) || 0);
-    const downPayment = Math.max(0, Number($("#invDownPayment").value) || 0);
+    const totalQuantity = items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+    const discountRaw = String($("#invDiscount").value || "").trim();
+    const downPaymentRaw = String($("#invDownPayment").value || "").trim();
+    const discount = discountRaw === "" ? 0 : Number(discountRaw);
+    const downPayment = downPaymentRaw === "" ? 0 : Number(downPaymentRaw);
     const grandTotal = Math.max(0, subtotal - discount);
-    return { subtotal, discount, grandTotal, downPayment, outstanding: Math.max(0, grandTotal - downPayment) };
+    return {
+      subtotal, totalQuantity, discount, grandTotal, downPayment,
+      outstanding: Math.max(0, grandTotal - downPayment)
+    };
   }
   function renderPreviewRows(items) {
     const body = $("#invPreviewRows");
@@ -317,6 +323,8 @@
     const totals = calculate(items);
     text("#invPreviewDate", formatDate(value("#invDate")));
     text("#invPreviewCustomer", value("#invCustomer"));
+    text("#invPreviewTotalQty", String(totals.totalQuantity));
+    text("#invoiceEditTotalQty", String(totals.totalQuantity));
     text("#invPreviewSubtotal", money(totals.subtotal));
     text("#invPreviewDiscount", money(totals.discount));
     text("#invPreviewGrandTotal", money(totals.grandTotal));
@@ -369,8 +377,12 @@
     const selectedLogo = state.selectedLogoSnapshot?.id ? state.selectedLogoSnapshot : selectedInvoiceLogo();
     const items = readItems(true);
     const totals = calculate(items);
-    if (![totals.subtotal, totals.discount, totals.grandTotal, totals.downPayment].every(Number.isSafeInteger)) {
-      throw new Error("Nilai transaksi melebihi batas angka yang aman.");
+    if (!Number.isSafeInteger(totals.totalQuantity) || totals.totalQuantity < 1) {
+      throw new Error("Jumlah total Qty harus berupa angka bulat yang aman.");
+    }
+    if (![totals.subtotal, totals.discount, totals.grandTotal, totals.downPayment].every(Number.isSafeInteger)
+      || totals.discount < 0 || totals.downPayment < 0) {
+      throw new Error("Nilai transaksi harus berupa angka bulat dan tidak boleh negatif.");
     }
     if (totals.discount > totals.subtotal) throw new Error("Diskon tidak boleh melebihi subtotal.");
     if (totals.downPayment > totals.grandTotal) throw new Error("Uang muka tidak boleh melebihi grand total.");

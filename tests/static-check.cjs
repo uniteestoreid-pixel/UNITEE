@@ -59,8 +59,8 @@ assert.match(html, /id="deliveryPageTab"/);
 assert.match(html, /id="deliveryPage"/);
 assert.match(html, /src="delivery\.js/);
 assert.match(html, /src="accessories\.js"/);
-assert.ok(html.includes('src="invoice.js?v=20261216-purchase-summary-form-v2"'), 'Invoice module must use the current cache version');
-assert.ok(html.includes('href="styles.css?v=20261216-purchase-summary-form-v2"'), 'Invoice layout stylesheet must use the current cache version');
+assert.ok(html.includes('src="invoice.js?v=20261216-purchase-summary-totalqty-v3"'), 'Invoice module must use the current cache version');
+assert.ok(html.includes('href="styles.css?v=20261216-purchase-summary-totalqty-v3"'), 'Invoice layout stylesheet must use the current cache version');
 assert.match(html, /A4 · Portrait/, 'Invoice preview must identify the portrait page orientation');
 assert.ok(script.includes('2: "VENTURO", 3: "RYTMO", 4: "FORME"'), 'SPK logo slots must map Venturo and Forme to the corrected slots');
 assert.match(css, /@page invoice-a4\s*\{\s*size:\s*210mm 297mm;/,
@@ -95,6 +95,13 @@ assert.match(html, /id="invLogoSelect"/, 'Invoice must provide a selector for SP
 assert.match(html, /class="purchase-summary-header"/, 'The printout must use a simple purchase summary heading');
 assert.match(html, /class="[^"]*purchase-summary-table/, 'The printout must be a purchase detail table');
 assert.match(html, /TOTAL PEMBELIAN/, 'The purchase table must show one final purchase total');
+assert.match(html, /id="invPreviewTotalQty"/, 'Printed purchase table must show the sum of all item quantities');
+assert.match(html, /id="invoiceEditTotalQty"/, 'Purchase editor must show the sum of all item quantities');
+assert.match(html, /TOTAL QTY/, 'Purchase summary must label the aggregate quantity');
+assert.match(invoice, /const totalQuantity = items\.reduce\(\(sum, item\) => sum \+ \(Number\(item\.quantity\) \|\| 0\), 0\)/,
+  'Total quantity must be calculated from all purchase item rows');
+assert.match(invoice, /Number\.isSafeInteger\(totals\.totalQuantity\)/,
+  'Total quantity must be validated as a safe integer');
 assert.match(html, /<h2>Data Pembelian<\/h2>/, 'The editor must use a purchase-only data heading');
 assert.match(html, /Tanggal Pembelian<input id="invDate"/, 'The purchase editor must retain purchase date');
 assert.match(html, /Nama Customer[\s\S]*?id="invCustomer"/, 'The purchase editor must retain customer name');
