@@ -86,7 +86,7 @@ assert.match(html, /id="deliveryPage"/);
 assert.match(html, /src="delivery\.js/);
 assert.match(html, /src="accessories\.js"/);
 assert.ok(html.includes('src="invoice.js?v=20261216-purchase-summary-totalqty-v3"'), 'Invoice module must use the current cache version');
-assert.ok(html.includes('href="styles.css?v=20261216-purchase-summary-totalqty-v3"'), 'Invoice layout stylesheet must use the current cache version');
+assert.ok(html.includes('href="styles.css?v=20261216-spk-validation-v1"'), 'Invoice layout stylesheet must use the current cache version');
 assert.match(html, /A4 · Portrait/, 'Invoice preview must identify the portrait page orientation');
 assert.ok(script.includes('2: "VENTURO", 3: "RYTMO", 4: "FORME"'), 'SPK logo slots must map Venturo and Forme to the corrected slots');
 assert.match(css, /@page invoice-a4\s*\{\s*size:\s*210mm 297mm;/,
