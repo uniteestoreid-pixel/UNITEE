@@ -1,6 +1,5 @@
 (() => {
   "use strict";
-
   const TABLE = "design_invoice_records";
   const LOCAL_KEY = "unitee_design_invoice_records_v1";
   const LOCAL_COUNTER_KEY = "unitee_design_invoice_counter_v1";
@@ -11,7 +10,6 @@
     records: [], activeId: null, version: 0, workspaceId: null, userId: null,
     selectedLogoSnapshot: null, saving: false, printing: false, loading: false, numberRequest: 0
   };
-
   function localDateIso() {
     const date = new Date();
     return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
@@ -107,7 +105,6 @@
       && window.SpkCloud.getWorkspaceId?.() === context.workspaceId
       && window.SpkCloud.getUserId?.() === context.userId;
   }
-
   function getSpkLogos() {
     try {
       const list = JSON.parse(localStorage.getItem(LOGO_STORAGE_KEY) || "[]");
@@ -202,7 +199,7 @@
     const row = document.createElement("div");
     row.className = "invoice-item-row";
     const fields = [
-      { key: "description", type: "text", placeholder: "Nama layanan / desain", value: item.description || "" },
+      { key: "description", type: "text", placeholder: "Nama barang / rincian pembelian", value: item.description || "" },
       { key: "quantity", type: "number", placeholder: "1", min: "1", value: item.quantity == null ? "1" : String(item.quantity) },
       { key: "unit_price", type: "number", placeholder: "Harga", min: "0", value: item.unit_price == null ? "" : String(item.unit_price) }
     ];
@@ -260,7 +257,7 @@
       const unitPrice = rawPrice === "" ? 0 : Number(rawPrice);
       const lineTotal = quantity * unitPrice;
       if (shouldValidate) {
-        if (!description) throw new Error("Nama layanan / desain pada item " + (index + 1) + " wajib diisi.");
+        if (!description) throw new Error("Nama barang / rincian pembelian pada baris " + (index + 1) + " wajib diisi.");
         if (!Number.isSafeInteger(quantity) || quantity < 1) throw new Error("Qty item " + (index + 1) + " harus angka bulat minimal 1.");
         if (!Number.isSafeInteger(unitPrice) || unitPrice < 0) throw new Error("Harga item " + (index + 1) + " harus angka bulat dan tidak boleh negatif.");
         if (!Number.isSafeInteger(lineTotal)) throw new Error("Total harga item " + (index + 1) + " terlalu besar.");
@@ -328,8 +325,6 @@
     text("#invoiceEditSubtotal", money(totals.subtotal));
     text("#invoiceEditDiscount", money(totals.discount));
     text("#invoiceEditGrand", money(totals.grandTotal));
-    text("#invoiceEditDp", money(totals.downPayment));
-    text("#invoiceEditOutstanding", money(totals.outstanding));
     renderPreviewRows(items);
   }
   async function startNew(showMessage = true, reserveNumber = true) {
@@ -342,12 +337,12 @@
     $("#invDate").value = localDateIso();
     $("#invCustomer").value = "";
     $("#invPhone").value = "";
-    $("#invPayment").value = "PENJUALAN NON TUNAI";
+    $("#invPayment").value = "";
     $("#invSales").value = "";
     $("#invDiscount").value = "0";
     $("#invDownPayment").value = "0";
-    $("#invNotes").value = "Invoice ini untuk pemesanan jasa desain, bukan untuk produksi pakaian.\nWaktu pengerjaan desain 2–4 hari kerja setelah DP diterima.\nTermasuk revisi minor maksimal 2 kali.\nFile akhir dikirim dalam format PNG / JPG (HD) dan PNG (Transparent).";
-    $("#invBank").value = "REK BCA No. 013 2718111 - a.n KIRANA ENDHITA SATYANI";
+    $("#invNotes").value = "";
+    $("#invBank").value = "";
     $("#invoiceItemRows").replaceChildren();
     for (let i = 0; i < 3; i++) addItemRow();
     $("#invoiceSaveBtn").textContent = "Simpan Rincian";
@@ -500,12 +495,12 @@
     $("#invDate").value = record.invoice_date || localDateIso();
     $("#invCustomer").value = record.customer_name || "";
     $("#invPhone").value = record.customer_phone || "";
-    $("#invPayment").value = record.payment_method || "";
+    $("#invPayment").value = "";
     $("#invSales").value = record.sales_person || "";
     $("#invDiscount").value = String(record.discount || 0);
     $("#invDownPayment").value = String(record.down_payment || 0);
-    $("#invNotes").value = record.notes || "";
-    $("#invBank").value = record.bank_account || "";
+    $("#invNotes").value = "";
+    $("#invBank").value = "";
     $("#invoiceItemRows").replaceChildren();
     (Array.isArray(record.items) && record.items.length ? record.items : [{}]).forEach(item => addItemRow({
       description: item.description, quantity: item.quantity, unit_price: item.unit_price
@@ -772,7 +767,6 @@
       return Array.isArray(raw) ? raw : [];
     } catch { return []; }
   }
-
   bind();
   void startNew(false, false);
   loadRecords().catch(error => status(error.message || "Arsip rincian pembelian gagal dimuat.", true));
