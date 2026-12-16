@@ -59,8 +59,8 @@ assert.match(html, /id="deliveryPageTab"/);
 assert.match(html, /id="deliveryPage"/);
 assert.match(html, /src="delivery\.js/);
 assert.match(html, /src="accessories\.js"/);
-assert.ok(html.includes('src="invoice.js?v=20261210-design-invoice-sequence-v1"'), 'Invoice module must use the current cache version');
-assert.ok(html.includes('href="styles.css?v=20261210-invoice-top-half-v1"'), 'Invoice layout stylesheet must use the current cache version');
+assert.ok(html.includes('src="invoice.js?v=20261216-purchase-summary-v1"'), 'Invoice module must use the current cache version');
+assert.ok(html.includes('href="styles.css?v=20261216-purchase-summary-v1"'), 'Invoice layout stylesheet must use the current cache version');
 assert.match(html, /A4 · Portrait/, 'Invoice preview must identify the portrait page orientation');
 assert.ok(script.includes('2: "VENTURO", 3: "RYTMO", 4: "FORME"'), 'SPK logo slots must map Venturo and Forme to the corrected slots');
 assert.match(css, /@page invoice-a4\s*\{\s*size:\s*210mm 297mm;/,
@@ -92,11 +92,14 @@ assert.match(invoice, /nextInvoiceNumber|LOCAL_COUNTER_KEY|makeLocalInvoiceNo/,
 assert.match(invoice, /const LOGO_STORAGE_KEY = "spk_generator_logos_v1"/,
   'Invoice must reuse the logo slots managed by the SPK module');
 assert.match(html, /id="invLogoSelect"/, 'Invoice must provide a selector for SPK logos');
-assert.match(html, /id="invPreviewLogo"/, 'The selected SPK logo must appear in the invoice document');
+assert.match(html, /class="purchase-summary-header"/, 'The printout must use a simple purchase summary heading');
+assert.match(html, /class="purchase-summary-table"/, 'The printout must be a purchase detail table');
+assert.match(html, /TOTAL PEMBELIAN/, 'The purchase table must show one final purchase total');
+assert.doesNotMatch(html, /<div class="invoice-document-type">INVOICE<\/div>/, 'The purchase summary must not render an invoice heading');
 assert.match(invoice, /selected_logo_storage_path/,
   'Saved invoices must retain the selected logo storage path');
-assert.match(invoice, /Pilih logo dari daftar logo SPK/,
-  'Invoice save and print must require a selected SPK logo');
+assert.doesNotMatch(invoice, /Pilih logo dari daftar logo SPK/,
+  'Purchase summary save and print must not require a logo');
 assert.match(invoice, /function payload\(items, totals, context, selectedLogo\)/,
   'Invoice payload must receive the selected logo rather than read an undefined variable');
 assert.match(invoice, /payload\(validated\.items, validated\.totals, context, validated\.selectedLogo\)/,
