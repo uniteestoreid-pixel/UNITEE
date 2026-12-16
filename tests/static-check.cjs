@@ -173,7 +173,7 @@ assert.match(html, /href=["']styles\.css(?:\?[^"']*)?["']/, 'Stylesheet link is 
 const configIndex = html.indexOf('src="config.js"');
 const cloudIndex = html.search(/src="cloud\.js(?:\?[^\"]*)?"/);
 const accessoriesIndex = html.indexOf('src="accessories.js"');
-const scriptIndex = html.indexOf('src="script.js"');
+const scriptIndex = html.search(/src="script\\.js(?:\\?[^\"]*)?"/);
 assert.ok(configIndex >= 0 && configIndex < cloudIndex && cloudIndex < accessoriesIndex && accessoriesIndex < scriptIndex,
   'Client scripts must load in config.js -> cloud.js -> accessories.js -> script.js order');
 assert.match(html, /src="cloud\.js\?v=20261214-cloud-no-session-init-v1"/,
