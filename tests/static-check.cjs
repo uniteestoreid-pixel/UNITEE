@@ -93,7 +93,7 @@ assert.match(invoice, /const LOGO_STORAGE_KEY = "spk_generator_logos_v1"/,
   'Invoice must reuse the logo slots managed by the SPK module');
 assert.match(html, /id="invLogoSelect"/, 'Invoice must provide a selector for SPK logos');
 assert.match(html, /class="purchase-summary-header"/, 'The printout must use a simple purchase summary heading');
-assert.match(html, /class="purchase-summary-table"/, 'The printout must be a purchase detail table');
+assert.match(html, /class="[^"]*purchase-summary-table/, 'The printout must be a purchase detail table');
 assert.match(html, /TOTAL PEMBELIAN/, 'The purchase table must show one final purchase total');
 assert.doesNotMatch(html, /<div class="invoice-document-type">INVOICE<\/div>/, 'The purchase summary must not render an invoice heading');
 assert.match(invoice, /selected_logo_storage_path/,
