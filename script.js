@@ -263,7 +263,7 @@ function updateSizes() {
   let total = 0;
   const groups = [];
   // Keep invalid user input visible instead of silently treating it as zero.
-  $(".size").forEach(input => {
+  $$(".size").forEach(input => {
     const raw = String(input.value ?? "").trim();
     const invalid = raw !== "" && (!Number.isSafeInteger(Number(raw)) || Number(raw) < 0);
     input.classList.toggle("size-input-invalid", invalid);
@@ -302,7 +302,7 @@ function validateForm() {
   if (orderDate && deadline && deadline < orderDate) {
     return "Deadline tidak boleh sebelum tanggal order.";
   }
-  const invalidSize = $(".size").find(input => {
+  const invalidSize = $$(".size").find(input => {
     const raw = String(input.value ?? "").trim();
     return raw !== "" && (!Number.isSafeInteger(Number(raw)) || Number(raw) < 0);
   });
