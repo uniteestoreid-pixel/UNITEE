@@ -13,11 +13,13 @@ if (Boolean(supabaseUrl) !== Boolean(supabaseAnonKey)) {
 }
 
 const outputDir = path.join(root, 'dist');
-const publicFiles = ['index.html', 'styles.css', 'script.js', 'cloud.js', 'accessories.js', 'delivery.js', 'invoice.js', 'kanban.js', 'kanban.css'];
+const publicFiles = ['index.html', 'styles.css', 'script.js', 'cloud.js', 'accessories.js', 'delivery.js', 'invoice.js', 'kanban.js', 'kanban.css', 'assets/unitee-logo.png'];
 fs.rmSync(outputDir, { recursive: true, force: true });
 fs.mkdirSync(outputDir, { recursive: true });
 for (const file of publicFiles) {
-  fs.copyFileSync(path.join(root, file), path.join(outputDir, file));
+  const target = path.join(outputDir, file);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.copyFileSync(path.join(root, file), target);
 }
 const config = { supabaseUrl, supabaseAnonKey };
 fs.writeFileSync(path.join(outputDir, 'config.js'), `/* Generated at build time. Browser key is public/anon only. */\nwindow.SPK_CONFIG = ${JSON.stringify(config, null, 2)};\n`, 'utf8');
