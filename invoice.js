@@ -163,25 +163,6 @@
     }
     select.value = selectedId || "";
   }
-  function updateLogoPreview() {
-    const selected = state.selectedLogoSnapshot?.id
-      ? state.selectedLogoSnapshot
-      : selectedInvoiceLogo();
-    const image = $("#invPreviewLogo");
-    const fallback = $("#invPreviewLogoFallback");
-    if (!image || !fallback) return;
-    if (selected?.dataUrl) {
-      image.src = selected.dataUrl;
-      image.alt = "Logo " + (selected.label || "perusahaan");
-      image.hidden = false;
-      fallback.hidden = true;
-    } else {
-      image.removeAttribute("src");
-      image.alt = "";
-      image.hidden = true;
-      fallback.hidden = false;
-    }
-  }
   async function restoreLogoSnapshot(record) {
     const localSnapshot = record.selected_logo_snapshot && typeof record.selected_logo_snapshot === "object"
       ? { ...record.selected_logo_snapshot }
@@ -213,17 +194,9 @@
     }
     state.selectedLogoSnapshot = snapshot;
     renderLogoChoices(snapshot?.id || "", snapshot);
-    updateLogoPreview();
   }
   async function selectInvoiceLogo() {
-    const selected = selectedInvoiceLogo();
-    state.selectedLogoSnapshot = logoSnapshot(selected);
-    if (state.selectedLogoSnapshot?.storagePath
-      && window.SpkCloud?.isActive?.() && typeof window.SpkCloud.signPath === "function") {
-      try { state.selectedLogoSnapshot.dataUrl = await window.SpkCloud.signPath(state.selectedLogoSnapshot.storagePath); }
-      catch (error) { status("Logo dipilih, tetapi gambarnya belum bisa dimuat. Muat ulang workspace lalu coba lagi.", true); }
-    }
-    updateLogoPreview();
+    state.selectedLogoSnapshot = logoSnapshot(selectedInvoiceLogo());
   }
   function addItemRow(item = {}) {
     const row = document.createElement("div");
@@ -807,7 +780,6 @@
     const selectedId = state.selectedLogoSnapshot?.id || value("#invLogoSelect");
     renderLogoChoices(selectedId);
     if (selectedId && getSpkLogos().some(logo => logo.id === selectedId)) void selectInvoiceLogo();
-    else updateLogoPreview();
     loadRecords().catch(error => status(error.message || "Arsip invoice gagal dimuat.", true));
   });
   window.SpkInvoice = { importRecords, exportLocalRecords, refresh: loadRecords };
