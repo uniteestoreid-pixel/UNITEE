@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f4f6f8">
   <title>SPK Generator</title>
-  <link rel="stylesheet" href="styles.css?v=20261216-purchase-summary-totalqty-v3">
+  <link rel="stylesheet" href="styles.css?v=20261216-spk-validation-v1">
   <link rel="stylesheet" href="kanban.css?v=20261214-card-comments-v1">
 </head>
 <body>
@@ -68,13 +68,13 @@
           <span class="spk-no" id="spkNoBadge">SPK-000000-0000</span>
         </div>
         <div class="form-grid">
-          <label>Customer <span class="req">*</span><input id="customer" value="unitee" placeholder="Nama customer" autocomplete="organization"></label>
-          <label>Order <span class="req">*</span><input id="order" value="Diponegoro" placeholder="Nama order"></label>
+          <label>Customer <span class="req">*</span><input id="customer" placeholder="Nama customer" autocomplete="organization"></label>
+          <label>Order <span class="req">*</span><input id="order" placeholder="Nama order"></label>
           <label>Tanggal order<input id="orderDate" type="date"></label>
           <label>Deadline<input id="deadline" type="date"></label>
           <label>Model kerah<select id="modelKerah"><option>O Neck</option><option selected>V Neck</option><option>Variasi Custom</option><option>V Neck Wangki</option><option>Kancing Wangki</option></select></label>
-          <label>Material<input id="material" value="Emblos" placeholder="Jenis bahan"></label>
-          <label>Colour<input id="colour" value="Hitam" placeholder="Warna"></label>
+          <label>Material<input id="material" placeholder="Jenis bahan"></label>
+          <label>Colour<input id="colour" placeholder="Warna"></label>
           <label>Quantity <small class="hint">Otomatis dari total size</small><input id="quantity" type="number" min="0" value="0" readonly></label>
         </div>
       </section>
@@ -252,7 +252,7 @@
           </div>
           <article id="accessoryPrintDocument" class="accessory-print-document">
             <header class="accessory-document-header">
-              <div class="accessory-document-brand"><img src="https://cdn.phototourl.com/member/2026-10-31-b2772341-83fd-435a-908f-09eaa9434ec4.png" alt="Logo UNITEE"></div>
+              <div class="accessory-document-brand"><img src="assets/unitee-logo.png" alt="Logo UNITEE"></div>
               <div class="accessory-document-title"><p>DOKUMEN PRODUKSI</p><h2>SURAT PERINTAH KERJA AKSESORIS</h2><span>No. <b id="accPreviewNumber">—</b></span></div>
             </header>
             <div class="accessory-document-meta">
@@ -554,7 +554,7 @@
   <script src="accessories.js" defer></script>
   <script src="delivery.js?v=20261111" defer></script>
   <script src="invoice.js?v=20261216-purchase-summary-totalqty-v3" defer></script>
-  <script src="script.js" defer></script>
+  <script src="script.js?v=20261216-spk-validation-v1" defer></script>
   <script src="kanban.js?v=20261214-card-comments-v1" defer></script>
 </body>
 </html>

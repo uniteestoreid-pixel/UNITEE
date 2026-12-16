@@ -46,6 +46,32 @@ assert.match(legacyGuardMigration, /CREATE OR REPLACE FUNCTION public\.save_spk_
   'The guarded client RPC must delegate to the legacy save function so both paths share one lock');
 
 
+// SPK form validation and export-feedback regressions.
+assert.match(script, /if \(orderDate && deadline && deadline < orderDate\)/,
+  'Deadline must not be earlier than the order date');
+assert.match(script, /const invalidSize = \$\$\("\.size"\)\.find/,
+  'Invalid fractional and negative size quantities must be detected explicitly');
+assert.match(script, /classList\.toggle\("size-input-invalid", invalid\)/,
+  'Invalid size inputs must remain visible as errors instead of silently becoming zero');
+assert.match(script, /async function printCurrentSpk\(button\)\s*\{\s*const validationError = validateForm\(\);[\s\S]*?toast\(validationError, "error"\)/,
+  'Print and PDF must explain validation errors before starting the print flow');
+assert.match(script, /\$\("#jpgBtn"\)\.addEventListener\("click",[\s\S]*?const validationError = validateForm\(\);[\s\S]*?toast\(validationError, "error"\)/,
+  'JPG export must explain validation errors before starting the export flow');
+assert.doesNotMatch(script, /if \(!Number\.isSafeInteger\(Number\(input\.value\)\) \|\| Number\(input\.value\) < 0\) input\.value = "0"/,
+  'Changing an invalid size input must not silently overwrite it with zero');
+assert.match(css, /\[hidden\]\s*\{\s*display:\s*none !important;/,
+  'Native hidden attributes must take precedence over generic input display rules');
+assert.doesNotMatch(html, /id="customer"[^>]*value="unitee"|id="order"[^>]*value="Diponegoro"|id="material"[^>]*value="Emblos"|id="colour"[^>]*value="Hitam"/,
+  'A new SPK must not begin with sample order data');
+assert.match(html, /src="assets\/unitee-logo\.png"/,
+  'Accessory SPK must use the logo bundled with the website');
+assert.doesNotMatch(html, /cdn\.phototourl\.com/,
+  'Accessory SPK must not depend on the third-party logo host');
+assert.match(build, /assets\/unitee-logo\.png/,
+  'Static production builds must include the locally bundled accessory logo');
+assert.match(build, /fs\.mkdirSync\(path\.dirname\(target\), \{ recursive: true \}\)/,
+  'Static builds must create nested asset directories before copying files');
+
 const pkg = JSON.parse(read('package.json'));
 
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
@@ -60,7 +86,7 @@ assert.match(html, /id="deliveryPage"/);
 assert.match(html, /src="delivery\.js/);
 assert.match(html, /src="accessories\.js"/);
 assert.ok(html.includes('src="invoice.js?v=20261216-purchase-summary-totalqty-v3"'), 'Invoice module must use the current cache version');
-assert.ok(html.includes('href="styles.css?v=20261216-purchase-summary-totalqty-v3"'), 'Invoice layout stylesheet must use the current cache version');
+assert.ok(html.includes('href="styles.css?v=20261216-spk-validation-v1"'), 'Invoice layout stylesheet must use the current cache version');
 assert.match(html, /A4 · Portrait/, 'Invoice preview must identify the portrait page orientation');
 assert.ok(script.includes('2: "VENTURO", 3: "RYTMO", 4: "FORME"'), 'SPK logo slots must map Venturo and Forme to the corrected slots');
 assert.match(css, /@page invoice-a4\s*\{\s*size:\s*210mm 297mm;/,
@@ -147,7 +173,7 @@ assert.match(html, /href=["']styles\.css(?:\?[^"']*)?["']/, 'Stylesheet link is 
 const configIndex = html.indexOf('src="config.js"');
 const cloudIndex = html.search(/src="cloud\.js(?:\?[^\"]*)?"/);
 const accessoriesIndex = html.indexOf('src="accessories.js"');
-const scriptIndex = html.indexOf('src="script.js"');
+const scriptIndex = html.search(/src="script\.js(?:\?[^"]*)?"/);
 assert.ok(configIndex >= 0 && configIndex < cloudIndex && cloudIndex < accessoriesIndex && accessoriesIndex < scriptIndex,
   'Client scripts must load in config.js -> cloud.js -> accessories.js -> script.js order');
 assert.match(html, /src="cloud\.js\?v=20261214-cloud-no-session-init-v1"/,
@@ -416,7 +442,7 @@ assert.match(accessoryPrintCss, /body\.accessory-mode \.accessory-reference-fram
   'Accessory reference images must fit the page without cropping');
 assert.match(accessoryPrintCss, /body\.accessory-mode \.accessory-document-approval\s*\{[^}]*break-inside:\s*avoid;[^}]*page-break-inside:\s*avoid;/s,
   'Accessory approval signatures should stay together');
-assert.match(html, /<img src="https:\/\/cdn\.phototourl\.com\/member\/2026-10-31-b2772341-83fd-435a-908f-09eaa9434ec4\.png" alt="Logo UNITEE">/,
+assert.match(html, /<img src="assets\/unitee-logo\.png" alt="Logo UNITEE">/,
   'Accessory document must use the supplied UNITEE logo');
 assert.match(css, /\.accessory-document-brand img\s*\{[^}]*max-width:\s*100%;[^}]*max-height:\s*15mm;[^}]*object-fit:\s*contain;/s,
   'UNITEE logo must fit the accessory document without distortion');
@@ -426,7 +452,7 @@ assert.match(accessoryPrintCss, /body\.accessory-mode \.accessory-signatures > d
   'Accessory signature blocks must remain compact');
 assert.doesNotMatch(accessoryPrintCss, /height:\s*297mm|transform:\s*scale/i,
   'Accessory print must paginate vertically without fixed-height scaling');
-assert.ok(html.indexOf('src="accessories.js"') < html.indexOf('src="script.js"'),
+assert.ok(html.indexOf('src="accessories.js"') < html.search(/src="script\.js(?:\?[^"]*)?"/),
   'Accessory script must load before the original SPK script');
 assert.ok(pkg.scripts?.check?.includes('node --check accessories.js'),
   'The accessory module must be syntax-checked');

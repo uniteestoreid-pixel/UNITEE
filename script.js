@@ -262,6 +262,14 @@ function renderDesignNotes() {
 function updateSizes() {
   let total = 0;
   const groups = [];
+  // Keep invalid user input visible instead of silently treating it as zero.
+  $$(".size").forEach(input => {
+    const raw = String(input.value ?? "").trim();
+    const invalid = raw !== "" && (!Number.isSafeInteger(Number(raw)) || Number(raw) < 0);
+    input.classList.toggle("size-input-invalid", invalid);
+    input.setAttribute("aria-invalid", String(invalid));
+    input.title = invalid ? "Masukkan bilangan bulat 0 atau lebih." : "";
+  });
   categories.forEach(category => {
     const items = sizes.map(size => ({ size, qty: readSize(category.id, size) })).filter(item => item.qty > 0);
     items.forEach(item => { total += item.qty; });
@@ -289,10 +297,23 @@ function updateSizes() {
 function validateForm() {
   if (!$("#customer").value.trim()) return "Customer belum diisi.";
   if (!$("#order").value.trim()) return "Order belum diisi.";
-  if ($$(".size").some(input => !Number.isSafeInteger(Number(input.value)) || Number(input.value) < 0)) {
-    return "Jumlah size harus bilangan bulat positif atau nol.";
+  const orderDate = $("#orderDate").value;
+  const deadline = $("#deadline").value;
+  if (orderDate && deadline && deadline < orderDate) {
+    return "Deadline tidak boleh sebelum tanggal order.";
   }
-  if (Number($("#sizeTotal").textContent) <= 0) return "Rincian size masih kosong.";
+  const invalidSize = $$(".size").find(input => {
+    const raw = String(input.value ?? "").trim();
+    return raw !== "" && (!Number.isSafeInteger(Number(raw)) || Number(raw) < 0);
+  });
+  if (invalidSize) {
+    const category = categories.find(item => item.id === invalidSize.dataset.category);
+    return "Jumlah " + (category?.label || "size") + " ukuran " + invalidSize.dataset.size
+      + " harus bilangan bulat 0 atau lebih.";
+  }
+  const total = Number($("#sizeTotal").textContent);
+  if (!Number.isSafeInteger(total)) return "Total seluruh size melebihi batas angka yang aman.";
+  if (total <= 0) return "Rincian size masih kosong.";
   return "";
 }
 
@@ -1029,10 +1050,7 @@ $("#notes").addEventListener("input", renderDesignNotes);
 });
 $$(".size").forEach(input => {
   input.addEventListener("input", updateSizes);
-  input.addEventListener("change", () => {
-    if (!Number.isSafeInteger(Number(input.value)) || Number(input.value) < 0) input.value = "0";
-    updateSizes();
-  });
+  input.addEventListener("change", updateSizes);
 });
 setDefaultDates();
 updateSizes();
@@ -1159,6 +1177,11 @@ async function preparePrintImages() {
 }
 
 async function printCurrentSpk(button) {
+  const validationError = validateForm();
+  if (validationError) {
+    toast(validationError, "error");
+    return;
+  }
   syncDates();
   const originalLabel = button.textContent;
   button.disabled = true;
@@ -1181,6 +1204,11 @@ $("#pdfBtn").addEventListener("click", async event => {
 });
 
 $("#jpgBtn").addEventListener("click", async event => {
+  const validationError = validateForm();
+  if (validationError) {
+    toast(validationError, "error");
+    return;
+  }
   syncDates();
   if (!await persistCurrent(false)) return;
   if (typeof window.html2canvas !== "function") {
