@@ -26,7 +26,7 @@
       return match ? Math.max(highest, Number(match[1])) : highest;
     }, 100000);
     const nextSequence = Math.max(100000, savedSequence, previousSequence) + 1;
-    if (nextSequence > 999999) throw new Error("Nomor invoice enam digit sudah mencapai batas maksimum.");
+    if (nextSequence > 999999) throw new Error("Nomor transaksi enam digit sudah mencapai batas maksimum.");
     localStorage.setItem(LOCAL_COUNTER_KEY, String(nextSequence));
     return "UCA/" + localDateIso().replaceAll("-", "") + "/" + String(nextSequence).padStart(6, "0");
   }
@@ -39,9 +39,9 @@
     if (error) throw error;
     const invoiceNo = String(data || "");
     if (!/^UCA\/\d{8}\/\d{6}$/.test(invoiceNo)) {
-      throw new Error("Nomor invoice dari server tidak sesuai format. Coba muat ulang halaman.");
+      throw new Error("Nomor transaksi dari server tidak sesuai format. Coba muat ulang halaman.");
     }
-    if (!contextStillMatches(context)) throw new Error("Workspace berubah saat nomor invoice dibuat. Coba lagi.");
+    if (!contextStillMatches(context)) throw new Error("Workspace berubah saat nomor transaksi dibuat. Coba lagi.");
     return invoiceNo;
   }
   function formatMoney(amount) {
@@ -158,7 +158,7 @@
     if (selectedId && !logos.some(logo => logo.id === selectedId) && savedSnapshot?.id === selectedId) {
       const option = document.createElement("option");
       option.value = savedSnapshot.id;
-      option.textContent = (savedSnapshot.label || "Logo tersimpan") + " (tersimpan di invoice)";
+      option.textContent = (savedSnapshot.label || "Logo tersimpan") + " (tersimpan di arsip lama)";
       select.append(option);
     }
     select.value = selectedId || "";
@@ -223,7 +223,7 @@
     remove.type = "button";
     remove.className = "invoice-remove-row";
     remove.textContent = "Hapus";
-    remove.setAttribute("aria-label", "Hapus item invoice");
+    remove.setAttribute("aria-label", "Hapus item pembelian");
     remove.addEventListener("click", () => {
       if ($("#invoiceItemRows").children.length <= 1) {
         row.querySelector('[data-invoice-field="description"]').value = "";
@@ -529,7 +529,7 @@
       .eq("id", id).eq("workspace_id", context.workspaceId).is("deleted_at", null).maybeSingle();
     if (result.error) return status(result.error.message || "Rincian pembelian gagal dibuka.", true);
     if (!result.data) return status("Rincian pembelian tidak ditemukan atau sudah diarsipkan.", true);
-    if (!contextStillMatches(context)) return status("Workspace berubah. Pilih workspace kembali sebelum membuka invoice.", true);
+    if (!contextStillMatches(context)) return status("Workspace berubah. Pilih workspace kembali sebelum membuka rincian pembelian.", true);
     await fillRecord(result.data);
   }
   async function saveRecord() {
@@ -600,7 +600,7 @@
   }
   async function archiveRecord(record) {
     if (state.saving || state.printing) return;
-    if (!confirm("Arsipkan invoice " + record.invoice_no + "? Invoice disembunyikan dari arsip aktif, bukan dihapus permanen.")) return;
+    if (!confirm("Arsipkan rincian " + record.invoice_no + "? Rincian disembunyikan dari arsip aktif, bukan dihapus permanen.")) return;
     let context;
     try { context = getContext(); } catch (error) { status(error.message, true); return; }
     state.saving = true;
@@ -614,7 +614,7 @@
           .eq("version", Number(record.version) || 1).is("deleted_at", null)
           .select("id").maybeSingle();
         if (result.error) throw result.error;
-        if (!result.data) throw new Error("Invoice berubah di sesi lain. Muat ulang arsip terlebih dahulu.");
+        if (!result.data) throw new Error("Rincian pembelian berubah di sesi lain. Muat ulang arsip terlebih dahulu.");
       } else {
         saveLocalRecords(localRecords().filter(item => item.id !== record.id));
         if (state.activeId === record.id) await startNew(false);
@@ -622,7 +622,7 @@
       await loadRecords();
       if (state.activeId === record.id) await startNew(false);
       status(record.invoice_no + " berhasil diarsipkan.");
-    } catch (error) { status(error.message || "Invoice gagal diarsipkan.", true); }
+    } catch (error) { status(error.message || "Rincian pembelian gagal diarsipkan.", true); }
     finally { state.saving = false; setBusy(false); }
   }
   function validateForPrint() {
@@ -738,7 +738,7 @@
         const downPayment = Number(row.down_payment) || 0;
         if (![subtotal, discount, grandTotal, downPayment].every(Number.isSafeInteger)
           || discount > subtotal || grandTotal !== Math.max(0, subtotal - discount)
-          || downPayment > grandTotal) throw new Error("Nilai total invoice tidak valid.");
+          || downPayment > grandTotal) throw new Error("Nilai total pembelian tidak valid.");
         const copy = {
           workspace_id: context.workspaceId,
           invoice_no: String(row.invoice_no).slice(0, 64),
@@ -775,7 +775,7 @@
 
   bind();
   void startNew(false, false);
-  loadRecords().catch(error => status(error.message || "Arsip invoice gagal dimuat.", true));
+  loadRecords().catch(error => status(error.message || "Arsip rincian pembelian gagal dimuat.", true));
   window.addEventListener("spkcloud:loaded", () => {
     const selectedId = state.selectedLogoSnapshot?.id || value("#invLogoSelect");
     renderLogoChoices(selectedId);
