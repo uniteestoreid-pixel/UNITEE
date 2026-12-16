@@ -5456,3 +5456,35 @@ body.invoice-mode .header-actions > :not(#accountMenuBtn) { display:none !import
     gap:4px;
   }
 }
+
+
+/* Explicit total quantity row and purchase editor total counter. */
+.purchase-summary-table tfoot .purchase-summary-qty-total th {
+  text-align:right;
+  background:#f8fafc;
+  color:#334155;
+  font-size:10px;
+  font-weight:800;
+}
+.purchase-summary-table tfoot .purchase-summary-qty-total td {
+  text-align:center;
+  background:#f8fafc;
+  color:#111827;
+  font-weight:850;
+  font-variant-numeric:tabular-nums;
+}
+.purchase-summary-editor-totals > div:first-child {
+  color:#334155;
+  font-weight:750;
+}
+.purchase-summary-editor-totals > div:first-child strong {
+  font-size:13px;
+}
+@media print {
+  body.invoice-mode .purchase-summary-table tfoot .purchase-summary-qty-total th,
+  body.invoice-mode .purchase-summary-table tfoot .purchase-summary-qty-total td {
+    background:#f1f5f9 !important;
+    -webkit-print-color-adjust:exact !important;
+    print-color-adjust:exact !important;
+  }
+}
