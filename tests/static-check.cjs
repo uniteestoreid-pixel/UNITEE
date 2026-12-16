@@ -452,7 +452,7 @@ assert.match(accessoryPrintCss, /body\.accessory-mode \.accessory-signatures > d
   'Accessory signature blocks must remain compact');
 assert.doesNotMatch(accessoryPrintCss, /height:\s*297mm|transform:\s*scale/i,
   'Accessory print must paginate vertically without fixed-height scaling');
-assert.ok(html.indexOf('src="accessories.js"') < html.indexOf('src="script.js"'),
+assert.ok(html.indexOf('src="accessories.js"') < html.search(/src="script\.js(?:\?[^"]*)?"/),
   'Accessory script must load before the original SPK script');
 assert.ok(pkg.scripts?.check?.includes('node --check accessories.js'),
   'The accessory module must be syntax-checked');
