@@ -5391,3 +5391,68 @@ body.invoice-mode .header-actions > :not(#accountMenuBtn) { display:none !import
     font-size:11pt !important;
   }
 }
+
+
+/* Keep the purchase editor focused on purchase information only. */
+.purchase-summary-legacy-fields,
+.purchase-summary-legacy-fields[hidden] {
+  display:none !important;
+}
+.invoice-form-grid.purchase-summary-form-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:4px;
+}
+.purchase-summary-form-grid label {
+  min-width:0;
+  font-size:11px;
+  line-height:1.35;
+}
+.purchase-summary-form-grid input {
+  min-width:0;
+}
+.purchase-summary-items-head {
+  margin-top:20px;
+  margin-bottom:9px;
+}
+.purchase-summary-item-head {
+  grid-template-columns:minmax(0,1fr) 54px minmax(90px,112px) 46px;
+  gap:7px;
+}
+.purchase-summary-item-head > :nth-child(2) { text-align:center; }
+.purchase-summary-item-head > :nth-child(3) { text-align:right; }
+.purchase-summary-discount-grid {
+  grid-template-columns:minmax(0,220px);
+  justify-content:start;
+  margin:0 0 8px;
+}
+.purchase-summary-editor-totals {
+  margin-top:8px;
+  margin-bottom:8px;
+}
+.purchase-summary-editor-totals > div:not(.grand) {
+  padding:4px 0;
+  font-size:11px;
+}
+.purchase-summary-editor-totals .grand {
+  margin-top:3px;
+  padding-top:10px;
+  font-size:14px;
+  font-weight:850;
+}
+.purchase-summary-editor-totals .grand strong {
+  font-size:15px;
+}
+@media (max-width:520px) {
+  .invoice-form-grid.purchase-summary-form-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+  .purchase-summary-discount-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .purchase-summary-item-head {
+    grid-template-columns:minmax(0,1fr) 44px minmax(70px,84px) 40px;
+    gap:4px;
+  }
+}
