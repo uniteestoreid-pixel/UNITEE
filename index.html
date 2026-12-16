@@ -31,7 +31,7 @@
     <button class="page-tab active" id="spkPageTab" type="button" role="tab" aria-selected="true">SPK Produksi · Jersey / Batik</button>
     <button class="page-tab" id="accessoryPageTab" type="button" role="tab" aria-selected="false">SPK Aksesoris UNITEE</button>
     <button class="page-tab" id="deliveryPageTab" type="button" role="tab" aria-selected="false">Surat Jalan</button>
-    <button class="page-tab" id="invoicePageTab" type="button" role="tab" aria-selected="false">Invoice Pemesanan Desain</button>
+    <button class="page-tab" id="invoicePageTab" type="button" role="tab" aria-selected="false">Rincian Pembelian</button>
     <button class="page-tab" id="kanbanPageTab" type="button" role="tab" aria-selected="false">Kanban Produksi</button>
   </nav>
 
@@ -455,11 +455,11 @@
           <span class="invoice-number">Nomor transaksi</span>
         </div>
         <label class="invoice-logo-picker">Logo arsip (opsional)
-          <select id="invLogoSelect" aria-label="Pilih logo invoice dari logo SPK"><option value="">Pilih logo arsip (opsional)</option></select>
+          <select id="invLogoSelect" aria-label="Pilih logo arsip dari logo SPK"><option value="">Pilih logo arsip (opsional)</option></select>
           <small>Daftar logo mengikuti logo yang tersimpan pada modul SPK.</small>
         </label>
         <div class="invoice-form-grid">
-          <label>Nomor transaksi<input id="invNumber" maxlength="64" placeholder="Nomor invoice"></label>
+          <label>Nomor transaksi<input id="invNumber" maxlength="64" placeholder="Nomor transaksi"></label>
           <label>Tanggal pembelian<input id="invDate" type="date"></label>
           <label>Metode pembayaran<input id="invPayment" maxlength="80" placeholder="Transfer bank / tunai"></label>
           <label>Sales / admin<input id="invSales" maxlength="160" placeholder="Nama sales"></label>
@@ -486,7 +486,7 @@
         <div class="invoice-editor-totals">
           <div><span>Subtotal</span><strong id="invoiceEditSubtotal">Rp 0</strong></div>
           <div><span>Diskon</span><strong id="invoiceEditDiscount">Rp 0</strong></div>
-          <div class="grand"><span>Grand Total</span><strong id="invoiceEditGrand">Rp 0</strong></div>
+          <div class="grand"><span>Total Pembelian</span><strong id="invoiceEditGrand">Rp 0</strong></div>
           <div><span>Uang Muka</span><strong id="invoiceEditDp">Rp 0</strong></div>
           <div class="outstanding"><span>Sisa Pembayaran</span><strong id="invoiceEditOutstanding">Rp 0</strong></div>
         </div>
