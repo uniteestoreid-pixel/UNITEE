@@ -93,7 +93,7 @@ assert.match(prompts, /Salin Prompt/, 'Every prompt must have a copy action');
 assert.match(prompts, /aria-readonly/, 'Prompt content must be displayed as read-only text');
 
 assert.match(html, /id="promptAdminLink"/, 'Workspace admins must have a link to the separate prompt console');
-assert.match(html, /src="prompts.js\?v=20261222-prompt-library-v2"/, 'Prompt reader must use the workspace-aware module');
+assert.match(html, /src="prompts.js\?v=20261222-prompt-library-v3"/, 'Prompt reader must use the workspace-aware module');
 assert.match(prompts, /from\("prompt_library_items"\)/, 'Prompt reader must load shared workspace content');
 assert.match(promptAdminHtml, /id="adminLoginForm"/, 'Prompt console must have its own login panel');
 assert.match(promptAdminHtml, /id="promptEditorForm"/, 'Prompt console must include a prompt editor');
