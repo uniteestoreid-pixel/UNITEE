@@ -233,7 +233,13 @@
   const observer = new MutationObserver(() => {
     if (!applying) scheduleScan();
   });
-  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ["hidden", "class", "style", "aria-hidden"]
+  });
 
   send("READY", { href: window.location.href });
   scan();
