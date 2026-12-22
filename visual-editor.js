@@ -233,7 +233,7 @@
   async function switchWorkspace(id) {
     const target = workspaces.find(row => row.id === id);
     if (!target || target.id === activeWorkspaceId) return;
-    clearSelection(false);
+    clearSelection(true);
     activeWorkspaceId = target.id;
     activeWorkspaceName = target.name;
     overrides.clear();
