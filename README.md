@@ -123,3 +123,7 @@ The migration must be applied to the matching Supabase project before deploying 
 ## Modul Kanban Produksi
 
 Modul Kanban Produksi telah dihapus dari aplikasi pada 22 Desember 2026. Tab, halaman, dialog, stylesheet, script frontend, dan regression test khusus Kanban tidak lagi dimuat atau disertakan dalam build produksi. Data order/workflow lama, tabel database, serta migration historis tetap dipertahankan agar riwayat tidak terhapus; ekspor backup cloud masih menyertakan tabel lama tersebut.
+
+## Prompt Kebutuhan
+
+Tab **Prompt Kebutuhan** menyediakan tiga prompt baca-saja: ekstraksi batik seamless, konversi JPG/PNG ke vector SVG, dan ekstraksi desain dari mockup jersey. Isi disimpan utuh dari file sumber yang disediakan dan hanya dapat disalin melalui tombol **Salin Prompt**; aplikasi tidak menyediakan editor prompt.
