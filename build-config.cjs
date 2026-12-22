@@ -13,7 +13,7 @@ if (Boolean(supabaseUrl) !== Boolean(supabaseAnonKey)) {
 }
 
 const outputDir = path.join(root, 'dist');
-const publicFiles = ['index.html', 'styles.css', 'script.js', 'cloud.js', 'accessories.js', 'delivery.js', 'invoice.js', 'prompts.js', 'prompt-admin.html', 'prompt-admin.js', 'assets/unitee-logo.png'];
+const publicFiles = ['index.html', 'styles.css', 'script.js', 'cloud.js', 'accessories.js', 'delivery.js', 'invoice.js', 'prompts.js', 'prompt-admin.html', 'prompt-admin.js', 'ui-editor.js', 'assets/unitee-logo.png'];
 fs.rmSync(outputDir, { recursive: true, force: true });
 fs.mkdirSync(outputDir, { recursive: true });
 for (const file of publicFiles) {
