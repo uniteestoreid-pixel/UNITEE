@@ -5633,3 +5633,339 @@ body.prompt-mode .header-actions > :not(#accountMenuBtn) { display: none !import
   .prompt-copy-btn { width: 100%; }
   .prompt-readonly-content { max-height: 340px; padding: 11px; font-size: 10px; }
 }
+
+
+/* Prompt library admin shortcut on the read-only page. */
+.prompt-page-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.prompt-admin-open-link { text-decoration: none; }
+
+/* Standalone Prompt Admin Console */
+body.prompt-admin-mode { min-height: 100vh; }
+.prompt-admin-header { position: sticky; top: 0; z-index: 20; }
+.prompt-admin-shell {
+  width: min(1440px, calc(100% - 40px));
+  margin: 28px auto 60px;
+  color: #17212b;
+}
+.prompt-admin-titlebar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 22px;
+  margin-bottom: 18px;
+}
+.prompt-admin-titlebar h1 {
+  margin: 0;
+  color: #17212b;
+  font-size: clamp(25px, 3vw, 34px);
+  letter-spacing: -.035em;
+}
+.prompt-admin-titlebar p:not(.eyebrow) {
+  max-width: 760px;
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.prompt-admin-secure-label {
+  padding: 8px 12px;
+  border: 1px solid #dbe3ec;
+  border-radius: 999px;
+  background: #fff;
+  color: #526174;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+.prompt-admin-status {
+  min-height: 20px;
+  margin: 0 0 14px;
+  color: #64748b;
+  font-size: 12px;
+}
+.prompt-admin-status.is-error { color: #b42318; }
+.prompt-admin-status.is-success { color: #2f6d4f; }
+.prompt-admin-login-card {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(260px,420px);
+  gap: 22px 40px;
+  align-items: center;
+  max-width: 850px;
+  padding: 24px;
+  border: 1px solid #dce3ea;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 18px rgba(15,23,42,.04);
+}
+.prompt-admin-login-card h2 {
+  margin: 0;
+  color: #17212b;
+  font-size: 21px;
+}
+.prompt-admin-login-card p:not(.eyebrow) {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.prompt-admin-login-form {
+  display: grid;
+  gap: 12px;
+}
+.prompt-admin-login-form label,
+.prompt-admin-editor-form label,
+.prompt-admin-workspace,
+.prompt-admin-search {
+  display: grid;
+  gap: 6px;
+  color: #344256;
+  font-size: 11px;
+  font-weight: 750;
+}
+.prompt-admin-login-form input,
+.prompt-admin-editor-form input,
+.prompt-admin-editor-form textarea,
+.prompt-admin-workspace select,
+.prompt-admin-search input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid #d5dde6;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #17212b;
+  font: inherit;
+  font-size: 13px;
+}
+.prompt-admin-login-form input:focus,
+.prompt-admin-editor-form input:focus,
+.prompt-admin-editor-form textarea:focus,
+.prompt-admin-workspace select:focus,
+.prompt-admin-search input:focus {
+  border-color: #3577d4;
+  box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+}
+.prompt-admin-login-form button { width: 100%; }
+.prompt-admin-footnote {
+  grid-column: 1 / -1;
+  margin: 0 !important;
+  color: #8793a2 !important;
+  font-size: 11px !important;
+}
+.prompt-admin-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid #dce3ea;
+  border-radius: 12px;
+  background: #fff;
+}
+.prompt-admin-workspace { width: min(330px, 100%); }
+.prompt-admin-toolbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.prompt-admin-file-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.prompt-admin-workspace-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 2px 14px;
+  color: #7b8794;
+  font-size: 11px;
+}
+.prompt-admin-layout {
+  display: grid;
+  grid-template-columns: minmax(280px,.82fr) minmax(0,1.55fr);
+  align-items: start;
+  gap: 16px;
+}
+.prompt-admin-list-panel,
+.prompt-admin-editor-panel {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #dce3ea;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(15,23,42,.03);
+}
+.prompt-admin-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.prompt-admin-panel-heading h2 {
+  margin: 0;
+  color: #17212b;
+  font-size: 17px;
+}
+.prompt-admin-editor-mode {
+  flex: 0 0 auto;
+  color: #778599;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .08em;
+}
+.prompt-admin-search { margin-bottom: 12px; }
+.prompt-admin-list {
+  display: grid;
+  gap: 8px;
+}
+.prompt-admin-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #e3e8ee;
+  border-radius: 9px;
+  background: #fff;
+}
+.prompt-admin-list-item.is-selected {
+  border-color: #4381d4;
+  background: #f5f9ff;
+}
+.prompt-admin-list-main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.prompt-admin-list-main strong {
+  color: #17212b;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.prompt-admin-list-main span {
+  color: #8793a2;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+.prompt-admin-list-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+}
+.prompt-admin-icon-btn {
+  width: 29px;
+  height: 29px;
+  border: 1px solid #dce3ea;
+  border-radius: 7px;
+  background: #fff;
+  color: #42536a;
+  font-size: 15px;
+  cursor: pointer;
+}
+.prompt-admin-icon-btn:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+.prompt-admin-list-empty {
+  padding: 24px 12px;
+  border: 1px dashed #d5dde6;
+  border-radius: 9px;
+  color: #8995a4;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+.prompt-admin-editor-form {
+  display: grid;
+  gap: 13px;
+}
+.prompt-admin-two-col {
+  display: grid;
+  grid-template-columns: minmax(0,1.3fr) minmax(110px,.7fr);
+  gap: 10px;
+}
+.prompt-admin-editor-form textarea {
+  min-height: 440px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 450;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.prompt-admin-editor-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: #8793a2;
+  font-size: 10px;
+}
+.prompt-admin-editor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid #edf0f4;
+}
+.prompt-admin-editor-actions .danger-action { margin-right: auto; }
+.prompt-admin-empty {
+  display: grid;
+  min-height: 310px;
+  place-content: center;
+  justify-items: center;
+  gap: 9px;
+  color: #8793a2;
+  text-align: center;
+}
+.prompt-admin-empty strong { color: #334155; font-size: 13px; }
+.prompt-admin-empty span:last-child { font-size: 11px; }
+.prompt-admin-empty-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  background: #f8fafc;
+  color: #6683a9;
+  font-size: 22px;
+}
+@media (max-width: 920px) {
+  .prompt-admin-layout { grid-template-columns: 1fr; }
+  .prompt-admin-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  .prompt-page-tools { justify-content: flex-start; }
+  .prompt-admin-shell { width: calc(100% - 24px); margin-top: 18px; }
+  .prompt-admin-titlebar { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .prompt-admin-login-card { grid-template-columns: 1fr; padding: 17px; }
+  .prompt-admin-toolbar { align-items: stretch; flex-direction: column; }
+  .prompt-admin-workspace { width: 100%; }
+  .prompt-admin-toolbar-actions { justify-content: flex-start; }
+  .prompt-admin-list { grid-template-columns: 1fr; }
+  .prompt-admin-two-col { grid-template-columns: 1fr 110px; }
+  .prompt-admin-editor-form textarea { min-height: 340px; }
+}
