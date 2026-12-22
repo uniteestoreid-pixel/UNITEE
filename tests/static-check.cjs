@@ -110,7 +110,7 @@ assert.match(build, /'prompt-admin\.html'/, 'Production build must include the s
 assert.match(build, /'prompt-admin\.js'/, 'Production build must include the prompt console logic');
 assert.match(promptAdminHtml, /id="openVisualEditorBtn"/, 'Admin console must link to the visual website editor');
 assert.ok(html.includes('src="ui-preview-agent.js?v=20261222-preview-agent-v1"'), 'Main website must load the visual editor script');
-assert.ok(build.includes("'ui-editor.js'"), 'Production build must include the visual editor script');
+assert.ok(build.includes("'visual-editor.html'") && build.includes("'visual-editor.js'") && build.includes("'visual-editor.css'"), 'Production build must include the split-screen visual editor');
 assert.ok(visualEditorHtml.includes('id="visualPreviewFrame"'), 'Visual editor must embed the website preview in an iframe');
 assert.ok(visualEditorHtml.includes('visual-editor.js?v=20261222-visual-editor-v1'), 'Visual editor page must load the console controller');
 assert.ok(visualEditorHtml.includes('visual-editor.css?v=20261222-visual-editor-v1'), 'Visual editor page must load its own layout stylesheet');
@@ -123,7 +123,7 @@ assert.ok(uiEditor.includes('visualImportFile') && uiEditor.includes('visualExpo
 assert.ok(uiPreviewAgent.includes('postMessage'), 'Preview agent must communicate with the visual editor console');
 assert.ok(uiPreviewAgent.includes('SELECTED') && uiPreviewAgent.includes('APPLY_ONE'), 'Preview agent must support text selection and updates');
 assert.ok(visualEditorCss.includes('grid-template-columns: minmax(0, 1fr) 390px'), 'Visual editor must place the website on the left and console on the right');
-assert.ok(css.includes('.ui-editor-preview') && css.includes('grid-column: 1'), 'Website preview must be in the left column');
+assert.ok(visualEditorCss.includes('.visual-preview-column') && visualEditorCss.includes('.visual-console-column'), 'Visual editor must include both preview and console columns');
 
 assert.match(read("supabase/migrations/20261222074731_ui_text_overrides_editor.sql"), /enable row level security/i, 'UI text override table must have RLS enabled');
 assert.ok(read("supabase/migrations/20261222074731_ui_text_overrides_editor.sql").includes('private.is_workspace_admin(workspace_id)'), 'Only workspace admins may edit UI text overrides');
