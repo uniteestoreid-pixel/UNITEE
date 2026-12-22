@@ -17,7 +17,7 @@
     return Boolean(element.closest(
       "script,style,textarea,input,select,option,svg,canvas,pre,code,iframe,[contenteditable='true']," +
       ".toast,.modal,.modal-backdrop,.dropdown-menu,.select-options," +
-      ".preview-wrap,.accessory-preview-card,.delivery-preview-card,.invoice-preview-side," +
+      ".accessory-preview-card,.delivery-preview-card,.invoice-preview-side," +
       "#accessoryPrintDocument,#deliveryPrintDocument,#invoiceDocument"
     ));
   }
