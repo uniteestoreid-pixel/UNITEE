@@ -106,11 +106,23 @@ assert.match(promptAdminHtml, /Backup JSON/, 'Prompt console must provide a JSON
 assert.match(build, /'prompt-admin\.html'/, 'Production build must include the standalone prompt console');
 assert.match(build, /'prompt-admin\.js'/, 'Production build must include the prompt console logic');
 assert.match(promptAdminHtml, /id="openUiEditorBtn"/, 'Admin console must link to the visual website editor');
-assert.ok(html.includes('src="ui-editor.js?v=20261222-ui-editor-v1"'), 'Main website must load the visual editor script');
+assert.ok(html.includes('src="ui-editor.js?v=20261222-ui-editor-v2"'), 'Main website must load the visual editor script');
 assert.ok(build.includes("'ui-editor.js'"), 'Production build must include the visual editor script');
 assert.ok(uiEditor.includes('URLSearchParams(window.location.search)'), 'Visual editor must only activate when explicitly opened');
 assert.ok(uiEditor.includes('.from(TABLE)'), 'Visual editor must store text overrides in the workspace database');
 assert.ok(uiEditor.includes('elementPath(parent)'), 'Visual editor must use stable element paths to identify interface text');
+assert.ok(uiEditor.includes('grid') === false, 'Visual editor logic must stay independent of CSS layout');
+assert.ok(uiEditor.includes('uiEditorPreviewContent'), 'Visual editor must wrap the website preview separately');
+assert.ok(uiEditor.includes('uiEditorTextList'), 'Visual editor must provide a searchable text element list');
+assert.ok(uiEditor.includes('uiEditorSearch'), 'Visual editor must include text search');
+assert.ok(uiEditor.includes('uiEditorViewport'), 'Visual editor must provide responsive preview sizes');
+assert.ok(uiEditor.includes('uiEditorPreviewToggle'), 'Visual editor must support live preview toggle');
+assert.ok(uiEditor.includes('uiEditorResetAllBtn'), 'Visual editor must provide reset-all controls');
+assert.ok(uiEditor.includes('uiEditorImportFile') && uiEditor.includes('uiEditorExportBtn'), 'Visual editor must provide JSON import and export');
+assert.ok(css.includes('grid-template-columns: minmax(0, 1fr) 390px'), 'Visual editor must place the website on the left and console on the right');
+assert.ok(css.includes('.ui-editor-root') && css.includes('grid-column: 2'), 'Visual editor console must be in the right column');
+assert.ok(css.includes('.ui-editor-preview') && css.includes('grid-column: 1'), 'Website preview must be in the left column');
+
 assert.match(read("supabase/migrations/20261222074731_ui_text_overrides_editor.sql"), /enable row level security/i, 'UI text override table must have RLS enabled');
 assert.ok(read("supabase/migrations/20261222074731_ui_text_overrides_editor.sql").includes('private.is_workspace_admin(workspace_id)'), 'Only workspace admins may edit UI text overrides');
 assert.match(promptAdmin, /is_active: false/, 'Archived prompts must be hidden rather than immediately erased');
