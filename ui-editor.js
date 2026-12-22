@@ -86,12 +86,12 @@
   function elementPath(element) {
     const parts = [];
     let current = element;
-    while (current && current !== document.documentElement) {
+    while (current && current !== document.body && current !== document.documentElement) {
       parts.unshift(segmentFor(current));
       if (current.id) break;
       current = current.parentElement;
     }
-    return "body > " + parts.join(" > ");
+    return parts.length ? "body > " + parts.join(" > ") : "body";
   }
 
   function textNodesFor(element) {
@@ -358,6 +358,7 @@
     if (workspaces.length > 1) {
       const select = document.createElement("select");
       select.id = "uiEditorWorkspaceSelect";
+      select.className = "ui-editor-workspace-select";
       select.setAttribute("aria-label", "Pilih workspace");
       workspaces.forEach(item => {
         const option = document.createElement("option");
@@ -365,7 +366,7 @@
         option.textContent = item.name;
         select.appendChild(option);
       });
-      $("#uiEditorWorkspaceName").replaceWith(select);
+      $("#uiEditorRoot .ui-editor-top-actions").prepend(select);
       select.addEventListener("change", () => void switchWorkspace(select.value));
     }
 
