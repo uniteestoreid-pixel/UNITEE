@@ -31,6 +31,7 @@
     <button class="page-tab" id="accessoryPageTab" type="button" role="tab" aria-selected="false">SPK Aksesoris UNITEE</button>
     <button class="page-tab" id="deliveryPageTab" type="button" role="tab" aria-selected="false">Surat Jalan</button>
     <button class="page-tab" id="invoicePageTab" type="button" role="tab" aria-selected="false">Rincian Pembelian</button>
+    <button class="page-tab" id="promptPageTab" type="button" role="tab" aria-selected="false" aria-controls="promptPage">Prompt Kebutuhan</button>
   </nav>
 
   <div class="mode-notice" id="modeNotice" role="status"><strong>Mode lokal:</strong> arsip tersimpan di browser ini. Konfigurasikan Supabase untuk login dan sinkronisasi multiuser.</div>
@@ -537,6 +538,18 @@
     </div>
   </section>
 
+  <section id="promptPage" class="prompt-page" aria-label="Prompt Kebutuhan" hidden>
+    <header class="prompt-page-head">
+      <div>
+        <p class="eyebrow">UNITEE · PUSAT PROMPT</p>
+        <h1>Prompt Kebutuhan</h1>
+        <p class="prompt-page-intro">Kumpulan prompt kerja untuk kebutuhan desain dan produksi. Semua isi hanya dapat dibaca dan disalin, tidak dapat diedit dari halaman ini.</p>
+      </div>
+      <span class="prompt-library-count">3 PROMPT TERSEDIA</span>
+    </header>
+    <div id="promptStatus" class="prompt-status" role="status" aria-live="polite">Menyiapkan koleksi prompt…</div>
+    <div id="promptCards" class="prompt-grid" aria-live="polite"></div>
+  </section>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
@@ -545,6 +558,7 @@
   <script src="accessories.js" defer></script>
   <script src="delivery.js?v=20261111" defer></script>
   <script src="invoice.js?v=20261216-purchase-summary-totalqty-v3" defer></script>
+  <script src="prompts.js?v=20261222-prompt-library-v1" defer></script>
   <script src="script.js?v=20261216-spk-validation-v1" defer></script>
 </body>
 </html>
