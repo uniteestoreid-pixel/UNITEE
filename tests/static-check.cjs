@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'invoice.js', 'prompts.js', 'prompt-admin.html', 'prompt-admin.js', 'supabase/migrations/20261222073551_prompt_library_admin_console.sql', 'supabase/migrations/20261222073854_prompt_admin_multi_admin_update_policy.sql', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql', 'supabase/migrations/20261209030515_enforce_advisory_lock_in_legacy_spk_saves.sql', 'supabase/migrations/20261209030900_export_workspace_spk_counters.sql', 'supabase/migrations/20261210093000_add_design_order_invoice_module.sql', 'supabase/migrations/20261210101000_add_design_invoice_logo_snapshot.sql', 'supabase/migrations/20261210103000_add_design_invoice_sequential_numbers.sql', 'supabase/migrations/20261210104000_fix_design_invoice_counter_upsert_alias.sql', 'supabase/migrations/20261210105000_seed_design_invoice_counter_from_legacy_records.sql']) {
+for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'invoice.js', 'prompts.js', 'prompt-admin.html', 'prompt-admin.js', 'ui-editor.js', 'supabase/migrations/20261222074731_ui_text_overrides_editor.sql', 'supabase/migrations/20261222073551_prompt_library_admin_console.sql', 'supabase/migrations/20261222073854_prompt_admin_multi_admin_update_policy.sql', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql', 'supabase/migrations/20261209030515_enforce_advisory_lock_in_legacy_spk_saves.sql', 'supabase/migrations/20261209030900_export_workspace_spk_counters.sql', 'supabase/migrations/20261210093000_add_design_order_invoice_module.sql', 'supabase/migrations/20261210101000_add_design_invoice_logo_snapshot.sql', 'supabase/migrations/20261210103000_add_design_invoice_sequential_numbers.sql', 'supabase/migrations/20261210104000_fix_design_invoice_counter_upsert_alias.sql', 'supabase/migrations/20261210105000_seed_design_invoice_counter_from_legacy_records.sql']) {
   assert.ok(fs.existsSync(path.join(root, file)), 'Missing required file: ' + file);
 }
 
@@ -19,6 +19,7 @@ const invoice = read('invoice.js');
 const prompts = read('prompts.js');
 const promptAdminHtml = read('prompt-admin.html');
 const promptAdmin = read('prompt-admin.js');
+const uiEditor = read('ui-editor.js');
 const invoiceNumberMigration = read('supabase/migrations/20261210103000_add_design_invoice_sequential_numbers.sql');
 const invoiceCounterFixMigration = read('supabase/migrations/20261210104000_fix_design_invoice_counter_upsert_alias.sql');
 const invoiceCounterSeedMigration = read('supabase/migrations/20261210105000_seed_design_invoice_counter_from_legacy_records.sql');
@@ -104,6 +105,14 @@ assert.match(promptAdminHtml, /Muat Prompt Bawaan/, 'Prompt console must be able
 assert.match(promptAdminHtml, /Backup JSON/, 'Prompt console must provide a JSON backup');
 assert.match(build, /'prompt-admin\.html'/, 'Production build must include the standalone prompt console');
 assert.match(build, /'prompt-admin\.js'/, 'Production build must include the prompt console logic');
+assert.match(promptAdminHtml, /id="openUiEditorBtn"/, 'Admin console must link to the visual website editor');
+assert.match(html, /src="ui-editor\\.js\\?v=20261222-ui-editor-v1"/, 'Main website must load the visual editor script');
+assert.match(build, /'ui-editor\\.js'/, 'Production build must include the visual editor script');
+assert.match(uiEditor, /URLSearchParams\\(window\\.location\\.search\\)/, 'Visual editor must only activate when explicitly opened');
+assert.match(uiEditor, /from\\(TABLE\\)/, 'Visual editor must store text overrides in the workspace database');
+assert.match(uiEditor, /elementPath\\(parent\\)/, 'Visual editor must use stable element paths to identify interface text');
+assert.match(read("supabase/migrations/20261222074731_ui_text_overrides_editor.sql"), /enable row level security/i, 'UI text override table must have RLS enabled');
+assert.match(read("supabase/migrations/20261222074731_ui_text_overrides_editor.sql"), /private\\.is_workspace_admin\\(workspace_id\\)/, 'Only workspace admins may edit UI text overrides');
 assert.match(promptAdmin, /is_active: false/, 'Archived prompts must be hidden rather than immediately erased');
 assert.match(promptAdmin, /onConflict: "workspace_id,slug"/, 'Bundled prompts must seed or update the active workspace catalog');
 assert.match(read("supabase/migrations/20261222073551_prompt_library_admin_console.sql"), /enable row level security/i, 'Prompt library table must have RLS enabled');
