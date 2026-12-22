@@ -197,14 +197,14 @@
     ));
   }
 
-  function isEditableTextNode(node) {
+  function isEditableTextNode(node, includeHidden = false) {
     if (!node || node.nodeType !== Node.TEXT_NODE || !node.parentElement) return false;
     const parent = node.parentElement;
     const value = node.nodeValue || "";
     if (!value.trim() || value.length > 2000) return false;
     if (isInsideIgnoredRegion(parent)) return false;
     if (parent.isContentEditable) return false;
-    if (parent.getClientRects().length === 0) return false;
+    if (!includeHidden && parent.getClientRects().length === 0) return false;
     return true;
   }
 
@@ -243,13 +243,13 @@
     return elementPath(node.parentElement) + "::text[" + index + "]";
   }
 
-  function collectTextNodes() {
+  function collectTextNodes(includeHidden = false) {
     const found = [];
     if (!previewContent) return found;
     const walker = document.createTreeWalker(previewContent, NodeFilter.SHOW_TEXT);
     let node;
     while ((node = walker.nextNode())) {
-      if (isEditableTextNode(node)) found.push(node);
+      if (isEditableTextNode(node, includeHidden)) found.push(node);
     }
     return found;
   }
@@ -423,7 +423,7 @@
   }
 
   function restoreWorkspaceOverrides() {
-    const nodes = collectTextNodes();
+    const nodes = collectTextNodes(true);
     nodes.forEach(node => {
       const record = overrides.get(keyFor(node));
       if (record) node.nodeValue = record.original_text;
