@@ -37,7 +37,7 @@
   }
 
   function segment(element) {
-    if (element.id) return "#" + element.id.replace(/([ !"#$%&'()*+,./:;<=>?@[\\\]^\x60{|}~])/g, "\\$1");
+    if (element.id) return "#" + element.id;
     const parent = element.parentElement;
     if (!parent) return element.tagName.toLowerCase();
     const siblings = [...parent.children].filter(node => node.tagName === element.tagName);
