@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f6f8">
+  <title>Visual Editor · UNITEE SPK</title>
+  <link rel="stylesheet" href="styles.css?v=20261222-visual-editor-v1">
+  <link rel="stylesheet" href="visual-editor.css?v=20261222-visual-editor-v1">
+</head>
+<body class="visual-editor-page">
+  <main class="visual-editor-workspace">
+    <section class="visual-preview-column" aria-label="Pratinjau website">
+      <header class="visual-preview-toolbar">
+        <div class="visual-preview-brand">
+          <span class="visual-preview-mark">S</span>
+          <div><strong>PREVIEW WEBSITE</strong><small>UNITEE · SPK Generator</small></div>
+        </div>
+        <div class="visual-preview-actions">
+          <label for="visualViewport">Tampilan</label>
+          <select id="visualViewport">
+            <option value="fluid">Desktop</option>
+            <option value="laptop">Laptop</option>
+            <option value="tablet">Tablet</option>
+            <option value="mobile">Mobile</option>
+          </select>
+          <button id="visualReloadPreview" type="button" title="Muat ulang preview">↻</button>
+        </div>
+      </header>
+      <div class="visual-preview-canvas">
+        <iframe id="visualPreviewFrame" title="Preview website SPK Generator" src="./?ui-preview=1"></iframe>
+      </div>
+      <footer class="visual-preview-footer">
+        <span><i></i> Website interaktif · Perubahan tampil langsung</span>
+        <a href="./" target="_blank" rel="noopener">Buka website biasa ↗</a>
+      </footer>
+    </section>
+
+    <aside class="visual-console-column" aria-label="Konsol visual editor">
+      <header class="visual-console-header">
+        <div class="visual-console-brand">
+          <span class="visual-console-mark">U</span>
+          <div><strong>UNITEE VISUAL EDITOR</strong><small id="visualWorkspaceName">Memeriksa workspace…</small></div>
+          <span class="visual-live-indicator" title="Konsol aktif"></span>
+        </div>
+        <div class="visual-console-header-actions">
+          <button type="button" id="visualRefreshBtn" title="Muat ulang data" aria-label="Muat ulang">↻</button>
+          <a href="prompt-admin.html" title="Kembali ke konsol admin" aria-label="Kembali">⌂</a>
+        </div>
+      </header>
+
+      <div class="visual-account-strip">
+        <span id="visualSignedIn">Memeriksa akun admin…</span>
+        <span id="visualAccessBadge">ADMIN</span>
+      </div>
+      <div id="visualStatus" class="visual-status" role="status" aria-live="polite">Menyiapkan editor…</div>
+
+      <section class="visual-panel">
+        <div class="visual-section-heading">
+          <div><small>MODE KERJA</small><strong>Kontrol pemilihan</strong></div>
+          <span>Ctrl + Shift + E</span>
+        </div>
+        <div class="visual-mode-tabs">
+          <button type="button" id="visualSelectMode" class="is-active">Pilih Teks</button>
+          <button type="button" id="visualNavigateMode">Navigasi</button>
+        </div>
+        <p id="visualModeHelp" class="visual-help">Klik tulisan di area kiri untuk memilih teks. Gunakan mode Navigasi untuk berpindah tab.</p>
+      </section>
+
+      <section class="visual-panel visual-search-panel">
+        <div class="visual-section-heading">
+          <div><small>PENCARIAN</small><strong>Daftar teks halaman</strong></div>
+          <span id="visualTextCount">0 teks</span>
+        </div>
+        <div class="visual-search-box">
+          <span>⌕</span>
+          <input id="visualSearch" type="search" placeholder="Cari menu, judul, label…" autocomplete="off">
+          <button id="visualClearSearch" type="button" title="Hapus pencarian">×</button>
+        </div>
+        <div id="visualTextList" class="visual-text-list">
+          <div class="visual-empty">Menunggu preview website…</div>
+        </div>
+      </section>
+
+      <section class="visual-panel visual-editor-panel">
+        <div class="visual-section-heading">
+          <div><small>EDITOR TEKS</small><strong id="visualSelectedTitle">Belum ada teks dipilih</strong></div>
+          <span id="visualSelectedBadge">TEKS ASLI</span>
+        </div>
+        <div id="visualNoSelection" class="visual-no-selection">
+          <span>✎</span>
+          <strong>Pilih tulisan dari preview kiri</strong>
+          <small>Atau pilih item dari daftar pencarian di atas.</small>
+        </div>
+        <form id="visualEditForm" hidden>
+          <div id="visualElementPath" class="visual-element-path"></div>
+          <label for="visualTextInput">Teks yang akan ditampilkan</label>
+          <textarea id="visualTextInput" rows="3" maxlength="2000"></textarea>
+          <div class="visual-editor-meta">
+            <span id="visualCharCount">0 karakter</span>
+            <label><input type="checkbox" id="visualLivePreview" checked> Pratinjau langsung</label>
+          </div>
+          <div class="visual-editor-actions">
+            <button type="button" id="visualResetOne" class="visual-action-reset" hidden>Kembalikan asli</button>
+            <span></span>
+            <button type="button" id="visualCancelEdit" class="visual-action-light">Batal</button>
+            <button type="submit" id="visualSaveText" class="visual-action-primary">Simpan teks</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="visual-panel visual-tools-panel">
+        <div class="visual-section-heading">
+          <div><small>TOOLS ADMIN</small><strong>Pengelolaan perubahan</strong></div>
+          <span id="visualChangeCount">0 perubahan</span>
+        </div>
+        <div class="visual-tools-grid">
+          <button type="button" id="visualExport">Backup JSON</button>
+          <label for="visualImportFile" id="visualImportLabel">Impor JSON</label>
+          <input id="visualImportFile" type="file" accept="application/json,.json" hidden>
+          <button type="button" id="visualResetAll" class="visual-reset-all">Reset semua teks</button>
+        </div>
+        <p class="visual-help">Perubahan tersimpan di workspace dan akan terlihat oleh anggota lain. Reset semua mengembalikan teks ke versi awal.</p>
+      </section>
+
+      <footer class="visual-console-footer">
+        <span><i></i> Tersambung ke database workspace</span>
+        <span>UNITEE ADMIN</span>
+      </footer>
+    </aside>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+  <script src="config.js" defer></script>
+  <script src="visual-editor.js?v=20261222-visual-editor-v1" defer></script>
+</body>
+</html>
