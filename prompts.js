@@ -25,6 +25,46 @@
     return prompts;
   }
 
+  // Expose the original bundled prompts to the separate admin console for first-time setup.
+  window.SpkPromptLibrary = Object.freeze({
+    loadDefaults: decodePromptLibrary
+  });
+
+  async function loadWorkspacePrompts(fallback) {
+    const cloud = window.SpkCloud;
+    const workspaceId = cloud?.getWorkspaceId?.();
+    if (!cloud?.isActive?.() || !workspaceId) {
+      return { prompts: fallback, shared: false, note: "" };
+    }
+
+    const client = cloud.getClient?.();
+    if (!client) return { prompts: fallback, shared: false, note: "Koneksi workspace belum siap." };
+
+    const { data, error } = await client
+      .from("prompt_library_items")
+      .select("id,slug,title,filename,content,sort_order,is_active")
+      .eq("workspace_id", workspaceId)
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+
+    if (error) {
+      console.warn("Prompt library cloud read failed:", error.message);
+      return { prompts: fallback, shared: false, note: "Versi cloud belum dapat dibaca; menampilkan prompt bawaan." };
+    }
+    if (!Array.isArray(data) || data.length === 0) {
+      return { prompts: fallback, shared: false, note: "Prompt cloud belum diinisialisasi; menampilkan prompt bawaan." };
+    }
+    return { prompts: data, shared: true, note: "" };
+  }
+
+  function syncPromptAdminLink() {
+    const link = $("#promptAdminLink");
+    if (!link) return;
+    const cloud = window.SpkCloud;
+    link.hidden = !(cloud?.isActive?.() && cloud?.isAdmin?.());
+  }
+
   async function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) {
       try {
@@ -114,12 +154,17 @@
     const container = $("#promptCards");
     if (!container) return;
     try {
+      syncPromptAdminLink();
       setStatus("Memuat koleksi prompt…");
-      const prompts = await decodePromptLibrary();
+      const defaults = await decodePromptLibrary();
+      const result = await loadWorkspacePrompts(defaults);
       const fragment = document.createDocumentFragment();
-      prompts.forEach(prompt => fragment.appendChild(buildCard(prompt)));
+      result.prompts.forEach(prompt => fragment.appendChild(buildCard(prompt)));
       container.replaceChildren(fragment);
-      setStatus("3 prompt siap digunakan. Baca isi prompt, lalu tekan Salin Prompt untuk menyalin seluruh teks.");
+      const count = $("#promptLibraryCount");
+      if (count) count.textContent = result.prompts.length + " PROMPT TERSEDIA";
+      const sourceNote = result.shared ? " tersinkron ke workspace." : (result.note ? " · " + result.note : ".");
+      setStatus(result.prompts.length + " prompt siap digunakan. Baca isi prompt, lalu tekan Salin Prompt untuk menyalin seluruh teks." + sourceNote);
     } catch (error) {
       container.replaceChildren();
       setStatus(error.message || "Koleksi prompt gagal dimuat.", true);
@@ -159,7 +204,12 @@
 
   function init() {
     bindNavigation();
+    syncPromptAdminLink();
     void loadPrompts();
+    window.addEventListener("spkcloud:loaded", () => {
+      syncPromptAdminLink();
+      void loadPrompts();
+    });
   }
 
   if (document.readyState === "loading") {
