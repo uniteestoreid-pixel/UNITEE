@@ -545,7 +545,10 @@
         <h1>Prompt Kebutuhan</h1>
         <p class="prompt-page-intro">Kumpulan prompt kerja untuk kebutuhan desain dan produksi. Semua isi hanya dapat dibaca dan disalin, tidak dapat diedit dari halaman ini.</p>
       </div>
-      <span class="prompt-library-count">3 PROMPT TERSEDIA</span>
+      <div class="prompt-page-tools">
+        <span id="promptLibraryCount" class="prompt-library-count">3 PROMPT TERSEDIA</span>
+        <a id="promptAdminLink" class="btn primary prompt-admin-open-link" href="prompt-admin.html" hidden>⚙ Konsol Admin</a>
+      </div>
     </header>
     <div id="promptStatus" class="prompt-status" role="status" aria-live="polite">Menyiapkan koleksi prompt…</div>
     <div id="promptCards" class="prompt-grid" aria-live="polite"></div>
@@ -558,7 +561,7 @@
   <script src="accessories.js" defer></script>
   <script src="delivery.js?v=20261111" defer></script>
   <script src="invoice.js?v=20261216-purchase-summary-totalqty-v3" defer></script>
-  <script src="prompts.js?v=20261222-prompt-library-v1" defer></script>
+  <script src="prompts.js?v=20261222-prompt-library-v2" defer></script>
   <script src="script.js?v=20261216-spk-validation-v1" defer></script>
 </body>
 </html>
