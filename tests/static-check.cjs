@@ -87,7 +87,7 @@ assert.match(html, /id="accessoryPage"/);
 assert.match(html, /id="deliveryPageTab"/);
 assert.match(html, /id="promptPageTab"/, 'Prompt Kebutuhan must be available in the main navigation');
 assert.match(html, /id="promptPage"/, 'Prompt Kebutuhan page must exist');
-assert.ok(html.includes('src="prompts.js?v=20261222-prompt-library-v2"'), 'Prompt library module must use a versioned asset URL');
+assert.ok(html.includes('src="prompts.js?v=20261222-prompt-library-v3"'), 'Prompt library module must use a versioned asset URL');
 assert.match(prompts, /DecompressionStream\("gzip"\)/, 'Prompt library must decode its bundled source content');
 assert.match(prompts, /Salin Prompt/, 'Every prompt must have a copy action');
 assert.match(prompts, /aria-readonly/, 'Prompt content must be displayed as read-only text');
@@ -100,10 +100,14 @@ assert.match(promptAdminHtml, /id="promptEditorForm"/, 'Prompt console must incl
 assert.match(promptAdmin, /signInWithPassword/, 'Prompt console must use the shared SPK account authentication');
 assert.match(promptAdmin, /eq\("role", "admin"\)/, 'Prompt console must require an admin workspace role');
 assert.match(promptAdmin, /from\(TABLE\)/, 'Prompt console must manage the shared prompt table');
-assert.match(promptAdmin, /Muat Prompt Bawaan/, 'Prompt console must be able to initialize bundled prompts');
-assert.match(promptAdmin, /Backup JSON/, 'Prompt console must provide a JSON backup');
+assert.match(promptAdminHtml, /Muat Prompt Bawaan/, 'Prompt console must be able to initialize bundled prompts');
+assert.match(promptAdminHtml, /Backup JSON/, 'Prompt console must provide a JSON backup');
 assert.match(build, /'prompt-admin\.html'/, 'Production build must include the standalone prompt console');
 assert.match(build, /'prompt-admin\.js'/, 'Production build must include the prompt console logic');
+assert.match(promptAdmin, /is_active: false/, 'Archived prompts must be hidden rather than immediately erased');
+assert.match(promptAdmin, /onConflict: "workspace_id,slug"/, 'Bundled prompts must seed or update the active workspace catalog');
+assert.match(read("supabase/migrations/20261222073551_prompt_library_admin_console.sql"), /enable row level security/i, 'Prompt library table must have RLS enabled');
+assert.match(read("supabase/migrations/20261222073551_prompt_library_admin_console.sql"), /private\\.is_workspace_admin\\(workspace_id\\)/, 'Prompt writes must be protected by workspace-admin policies');
 
 
 assert.match(html, /id="deliveryPage"/);
