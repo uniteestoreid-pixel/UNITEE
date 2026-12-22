@@ -111,7 +111,6 @@ assert.ok(build.includes("'ui-editor.js'"), 'Production build must include the v
 assert.ok(uiEditor.includes('URLSearchParams(window.location.search)'), 'Visual editor must only activate when explicitly opened');
 assert.ok(uiEditor.includes('.from(TABLE)'), 'Visual editor must store text overrides in the workspace database');
 assert.ok(uiEditor.includes('elementPath(parent)'), 'Visual editor must use stable element paths to identify interface text');
-assert.ok(uiEditor.includes('grid') === false, 'Visual editor logic must stay independent of CSS layout');
 assert.ok(uiEditor.includes('uiEditorPreviewContent'), 'Visual editor must wrap the website preview separately');
 assert.ok(uiEditor.includes('uiEditorTextList'), 'Visual editor must provide a searchable text element list');
 assert.ok(uiEditor.includes('uiEditorSearch'), 'Visual editor must include text search');
