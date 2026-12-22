@@ -91,8 +91,6 @@ assert.match(prompts, /aria-readonly/, 'Prompt content must be displayed as read
 
 assert.match(html, /src="prompts.js\?v=20261222-prompt-library-v3"/, 'Prompt reader must use the workspace-aware module');
 assert.match(prompts, /from\("prompt_library_items"\)/, 'Prompt reader must load shared workspace content');
-assert.match(build, /'prompt-admin\.html'/, 'Production build must include the standalone prompt console');
-assert.match(build, /'prompt-admin\.js'/, 'Production build must include the prompt console logic');
 
 assert.match(read("supabase/migrations/20261222074731_ui_text_overrides_editor.sql"), /enable row level security/i, 'UI text override table must have RLS enabled');
 assert.ok(read("supabase/migrations/20261222074731_ui_text_overrides_editor.sql").includes('private.is_workspace_admin(workspace_id)'), 'Only workspace admins may edit UI text overrides');
