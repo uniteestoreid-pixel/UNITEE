@@ -6487,3 +6487,22 @@ body.ui-editor-layout .ui-editor-root [hidden] { display: none !important; }
   .ui-editor-section-heading strong { font-size: 10px; }
   .ui-editor-button { padding-right: 7px; padding-left: 7px; }
 }
+
+
+.ui-editor-workspace-slot:empty { display: none; }
+.ui-editor-workspace-select {
+  box-sizing: border-box;
+  width: 104px;
+  max-width: 104px;
+  min-height: 28px;
+  padding: 4px 5px;
+  border: 1px solid #dfe6ee;
+  border-radius: 7px;
+  background: #fff;
+  color: #53647a;
+  font-family: inherit;
+  font-size: 8px;
+}
+@media (max-width: 520px) {
+  .ui-editor-workspace-select { width: 82px; max-width: 82px; }
+}
