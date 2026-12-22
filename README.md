@@ -119,3 +119,7 @@ The security-hardening migration keeps the public RPC contract for the browser b
 - The private Storage bucket remains private and workspace-scoped.
 
 The migration must be applied to the matching Supabase project before deploying the updated Kanban client. The CI regression test checks source-level invariants; it does not replace a live two-account authorization test or a controlled penetration test.
+
+## Modul Kanban Produksi
+
+Modul Kanban Produksi telah dihapus dari aplikasi pada 22 Desember 2026. Tab, halaman, dialog, stylesheet, script frontend, dan regression test khusus Kanban tidak lagi dimuat atau disertakan dalam build produksi. Data order/workflow lama, tabel database, serta migration historis tetap dipertahankan agar riwayat tidak terhapus; ekspor backup cloud masih menyertakan tabel lama tersebut.
