@@ -126,4 +126,4 @@ Modul Kanban Produksi telah dihapus dari aplikasi pada 22 Desember 2026. Tab, ha
 
 ## Prompt Kebutuhan
 
-Tab **Prompt Kebutuhan** menyediakan tiga prompt baca-saja: ekstraksi batik seamless, konversi JPG/PNG ke vector SVG, dan ekstraksi desain dari mockup jersey. Isi disimpan utuh dari file sumber yang disediakan dan hanya dapat disalin melalui tombol **Salin Prompt**; aplikasi tidak menyediakan editor prompt.
+Tab **Prompt Kebutuhan** menampilkan koleksi prompt hanya-baca untuk seluruh anggota workspace. Admin dapat membuka halaman terpisah **Konsol Admin Prompt** untuk mengubah judul/isi, menambah prompt, mengarsipkan prompt, mengatur urutan, memuat prompt bawaan, serta backup/impor JSON. Data tersimpan di tabel `prompt_library_items` dan dibatasi oleh RLS: semua anggota aktif workspace dapat membaca, hanya admin workspace yang dapat mengelola.
