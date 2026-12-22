@@ -44,7 +44,6 @@
       .from("prompt_library_items")
       .select("id,slug,title,filename,content,sort_order,is_active")
       .eq("workspace_id", workspaceId)
-      .eq("is_active", true)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
 
@@ -55,7 +54,7 @@
     if (!Array.isArray(data) || data.length === 0) {
       return { prompts: fallback, shared: false, note: "Prompt cloud belum diinisialisasi; menampilkan prompt bawaan." };
     }
-    return { prompts: data, shared: true, note: "" };
+    return { prompts: data.filter(item => item.is_active), shared: true, note: "" };
   }
 
   function syncPromptAdminLink() {
