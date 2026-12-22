@@ -126,4 +126,4 @@ Modul Kanban Produksi telah dihapus dari aplikasi pada 22 Desember 2026. Tab, ha
 
 ## Prompt Kebutuhan
 
-Tab **Prompt Kebutuhan** menampilkan koleksi prompt hanya-baca untuk seluruh anggota workspace. Admin dapat membuka halaman terpisah **Konsol Admin Prompt** untuk mengubah judul/isi, menambah prompt, mengarsipkan prompt, mengatur urutan, memuat prompt bawaan, serta backup/impor JSON. Data tersimpan di tabel `prompt_library_items` dan dibatasi oleh RLS: semua anggota aktif workspace dapat membaca, hanya admin workspace yang dapat mengelola.
+Tab **Prompt Kebutuhan** menampilkan koleksi prompt hanya-baca untuk kebutuhan desain dan produksi. Pengguna dapat membaca isi prompt dan menyalinnya melalui tombol **Salin Prompt**.
