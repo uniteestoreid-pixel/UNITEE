@@ -83,6 +83,13 @@ assert.match(html, /id="accessoryPageTab"/);
 assert.match(html, /id="accessoryPage"/);
 assert.match(html, /id="deliveryPageTab"/);
 assert.match(html, /id="promptPageTab"/, 'Prompt Kebutuhan must be available in the main navigation');
+
+assert.ok(css.includes('UNITEE Red / Black theme from UNITEE-animasi reference'), 'UNITEE red/black visual theme must be included');
+assert.ok(css.includes('@keyframes unitee-latar'), 'Animated diagonal background must be included');
+assert.ok(css.includes('prefers-reduced-motion: reduce'), 'Animation must respect reduced-motion accessibility');
+assert.ok(css.includes('@media print') && css.includes('body::before'), 'Animated background must not appear in print output');
+assert.ok(html.includes('styles.css?v=20261222-unitee-animated-v1'), 'Main page must load the refreshed theme stylesheet');
+
 assert.match(html, /id="promptPage"/, 'Prompt Kebutuhan page must exist');
 assert.ok(html.includes('src="prompts.js?v=20261222-prompt-library-v3"'), 'Prompt library module must use a versioned asset URL');
 assert.match(prompts, /DecompressionStream\("gzip"\)/, 'Prompt library must decode its bundled source content');
