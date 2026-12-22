@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'invoice.js', 'prompts.js', 'prompt-admin.html', 'prompt-admin.js', 'ui-editor.js', 'supabase/migrations/20261222074731_ui_text_overrides_editor.sql', 'supabase/migrations/20261222073551_prompt_library_admin_console.sql', 'supabase/migrations/20261222073854_prompt_admin_multi_admin_update_policy.sql', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql', 'supabase/migrations/20261209030515_enforce_advisory_lock_in_legacy_spk_saves.sql', 'supabase/migrations/20261209030900_export_workspace_spk_counters.sql', 'supabase/migrations/20261210093000_add_design_order_invoice_module.sql', 'supabase/migrations/20261210101000_add_design_invoice_logo_snapshot.sql', 'supabase/migrations/20261210103000_add_design_invoice_sequential_numbers.sql', 'supabase/migrations/20261210104000_fix_design_invoice_counter_upsert_alias.sql', 'supabase/migrations/20261210105000_seed_design_invoice_counter_from_legacy_records.sql']) {
+for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'invoice.js', 'prompts.js', 'prompt-admin.html', 'prompt-admin.js', 'ui-preview-agent.js', 'visual-editor.html', 'visual-editor.js', 'visual-editor.css', 'supabase/migrations/20261222074731_ui_text_overrides_editor.sql', 'supabase/migrations/20261222073551_prompt_library_admin_console.sql', 'supabase/migrations/20261222073854_prompt_admin_multi_admin_update_policy.sql', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql', 'supabase/migrations/20261209030515_enforce_advisory_lock_in_legacy_spk_saves.sql', 'supabase/migrations/20261209030900_export_workspace_spk_counters.sql', 'supabase/migrations/20261210093000_add_design_order_invoice_module.sql', 'supabase/migrations/20261210101000_add_design_invoice_logo_snapshot.sql', 'supabase/migrations/20261210103000_add_design_invoice_sequential_numbers.sql', 'supabase/migrations/20261210104000_fix_design_invoice_counter_upsert_alias.sql', 'supabase/migrations/20261210105000_seed_design_invoice_counter_from_legacy_records.sql']) {
   assert.ok(fs.existsSync(path.join(root, file)), 'Missing required file: ' + file);
 }
 
@@ -19,7 +19,10 @@ const invoice = read('invoice.js');
 const prompts = read('prompts.js');
 const promptAdminHtml = read('prompt-admin.html');
 const promptAdmin = read('prompt-admin.js');
-const uiEditor = read('ui-editor.js');
+const uiEditor = read('visual-editor.js');
+const uiPreviewAgent = read('ui-preview-agent.js');
+const visualEditorHtml = read('visual-editor.html');
+const visualEditorCss = read('visual-editor.css');
 const invoiceNumberMigration = read('supabase/migrations/20261210103000_add_design_invoice_sequential_numbers.sql');
 const invoiceCounterFixMigration = read('supabase/migrations/20261210104000_fix_design_invoice_counter_upsert_alias.sql');
 const invoiceCounterSeedMigration = read('supabase/migrations/20261210105000_seed_design_invoice_counter_from_legacy_records.sql');
@@ -105,21 +108,21 @@ assert.match(promptAdminHtml, /Muat Prompt Bawaan/, 'Prompt console must be able
 assert.match(promptAdminHtml, /Backup JSON/, 'Prompt console must provide a JSON backup');
 assert.match(build, /'prompt-admin\.html'/, 'Production build must include the standalone prompt console');
 assert.match(build, /'prompt-admin\.js'/, 'Production build must include the prompt console logic');
-assert.match(promptAdminHtml, /id="openUiEditorBtn"/, 'Admin console must link to the visual website editor');
-assert.ok(html.includes('src="ui-editor.js?v=20261222-ui-editor-v2"'), 'Main website must load the visual editor script');
+assert.match(promptAdminHtml, /id="openVisualEditorBtn"/, 'Admin console must link to the visual website editor');
+assert.ok(html.includes('src="ui-preview-agent.js?v=20261222-preview-agent-v1"'), 'Main website must load the visual editor script');
 assert.ok(build.includes("'ui-editor.js'"), 'Production build must include the visual editor script');
-assert.ok(uiEditor.includes('URLSearchParams(window.location.search)'), 'Visual editor must only activate when explicitly opened');
-assert.ok(uiEditor.includes('.from(TABLE)'), 'Visual editor must store text overrides in the workspace database');
-assert.ok(uiEditor.includes('elementPath(parent)'), 'Visual editor must use stable element paths to identify interface text');
-assert.ok(uiEditor.includes('uiEditorPreviewContent'), 'Visual editor must wrap the website preview separately');
-assert.ok(uiEditor.includes('uiEditorTextList'), 'Visual editor must provide a searchable text element list');
-assert.ok(uiEditor.includes('uiEditorSearch'), 'Visual editor must include text search');
-assert.ok(uiEditor.includes('uiEditorViewport'), 'Visual editor must provide responsive preview sizes');
-assert.ok(uiEditor.includes('uiEditorPreviewToggle'), 'Visual editor must support live preview toggle');
-assert.ok(uiEditor.includes('uiEditorResetAllBtn'), 'Visual editor must provide reset-all controls');
-assert.ok(uiEditor.includes('uiEditorImportFile') && uiEditor.includes('uiEditorExportBtn'), 'Visual editor must provide JSON import and export');
-assert.ok(css.includes('grid-template-columns: minmax(0, 1fr) 390px'), 'Visual editor must place the website on the left and console on the right');
-assert.ok(css.includes('.ui-editor-root') && css.includes('grid-column: 2'), 'Visual editor console must be in the right column');
+assert.ok(visualEditorHtml.includes('id="visualPreviewFrame"'), 'Visual editor must embed the website preview in an iframe');
+assert.ok(visualEditorHtml.includes('visual-editor.js?v=20261222-visual-editor-v1'), 'Visual editor page must load the console controller');
+assert.ok(visualEditorHtml.includes('visual-editor.css?v=20261222-visual-editor-v1'), 'Visual editor page must load its own layout stylesheet');
+assert.ok(uiEditor.includes('from(TABLE)'), 'Visual editor must store text overrides in the workspace database');
+assert.ok(uiEditor.includes('visualTextList') && uiEditor.includes('visualSearch'), 'Visual editor must provide searchable text elements');
+assert.ok(uiEditor.includes('visualViewport'), 'Visual editor must provide responsive preview sizes');
+assert.ok(uiEditor.includes('visualLivePreview'), 'Visual editor must support live preview toggle');
+assert.ok(uiEditor.includes('visualResetAll'), 'Visual editor must provide reset-all controls');
+assert.ok(uiEditor.includes('visualImportFile') && uiEditor.includes('visualExport'), 'Visual editor must provide JSON import and export');
+assert.ok(uiPreviewAgent.includes('postMessage'), 'Preview agent must communicate with the visual editor console');
+assert.ok(uiPreviewAgent.includes('SELECTED') && uiPreviewAgent.includes('APPLY_ONE'), 'Preview agent must support text selection and updates');
+assert.ok(visualEditorCss.includes('grid-template-columns: minmax(0, 1fr) 390px'), 'Visual editor must place the website on the left and console on the right');
 assert.ok(css.includes('.ui-editor-preview') && css.includes('grid-column: 1'), 'Website preview must be in the left column');
 
 assert.match(read("supabase/migrations/20261222074731_ui_text_overrides_editor.sql"), /enable row level security/i, 'UI text override table must have RLS enabled');
