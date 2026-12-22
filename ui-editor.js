@@ -88,6 +88,7 @@
           <span class="ui-editor-live-dot" title="Editor aktif"></span>
         </div>
         <div class="ui-editor-header-actions">
+          <div id="uiEditorWorkspaceSlot" class="ui-editor-workspace-slot"></div>
           <button type="button" id="uiEditorReloadBtn" class="ui-editor-icon-button" title="Muat ulang teks tersimpan" aria-label="Muat ulang">↻</button>
           <button type="button" id="uiEditorCloseBtn" class="ui-editor-icon-button" title="Keluar dari editor" aria-label="Keluar">×</button>
         </div>
@@ -401,7 +402,7 @@
     parent.classList.add("ui-editor-selected");
     updateCharacterCount();
     renderTextList();
-    if (fromList || !previewRoot.contains(parent)) return;
+    if (!previewRoot.contains(parent)) return;
     parent.scrollIntoView({ block: "nearest", behavior: "smooth" });
     $("#uiEditorTextInput").focus();
   }
