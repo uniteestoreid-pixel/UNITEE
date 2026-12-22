@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#f4f6f8">
   <title>SPK Generator</title>
   <link rel="stylesheet" href="styles.css?v=20261216-spk-validation-v1">
-  <link rel="stylesheet" href="kanban.css?v=20261214-card-comments-v1">
 </head>
 <body>
   <header class="app-header">
@@ -32,7 +31,6 @@
     <button class="page-tab" id="accessoryPageTab" type="button" role="tab" aria-selected="false">SPK Aksesoris UNITEE</button>
     <button class="page-tab" id="deliveryPageTab" type="button" role="tab" aria-selected="false">Surat Jalan</button>
     <button class="page-tab" id="invoicePageTab" type="button" role="tab" aria-selected="false">Rincian Pembelian</button>
-    <button class="page-tab" id="kanbanPageTab" type="button" role="tab" aria-selected="false">Kanban Produksi</button>
   </nav>
 
   <div class="mode-notice" id="modeNotice" role="status"><strong>Mode lokal:</strong> arsip tersimpan di browser ini. Konfigurasikan Supabase untuk login dan sinkronisasi multiuser.</div>
@@ -539,13 +537,6 @@
     </div>
   </section>
 
-  <section id="kanbanPage" class="kanban-page" hidden aria-label="Kanban Produksi UNITEE">
-    <div class="kanban-head"><div><h1>Kanban Produksi UNITEE</h1><p>Monitoring Order dari penerimaan hingga pengarsipan.</p></div><div class="kanban-actions"><button class="btn" id="kanbanRefreshBtn" type="button">Muat ulang</button><button class="btn primary" id="kanbanNewOrderBtn" type="button">+ Buat Order</button></div></div>
-    <div id="kanbanStatus" class="kanban-status" role="status">Login ke workspace UNITEE untuk memulai.</div>
-    <div id="kanbanBoard" class="kanban-board"></div>
-  </section>
-  <section id="kanbanCreate" class="kanban-modal" hidden><div class="kanban-modal-card"><h2>Buat Order Baru</h2><form id="kanbanCreateForm"><div class="kanban-form-grid"><label>Nama customer<input name="customer" required maxlength="160"></label><label>Nama Order<input name="order_name" required maxlength="180"></label><label>Tanggal Order<input name="order_date" type="date"></label><label>Deadline<input name="deadline" type="date"></label></div><label style="display:block;margin-top:12px">Catatan<textarea name="notes" rows="2"></textarea></label><h3>Pilih SPK yang masuk Order ini</h3><p class="hint">SPK yang sudah terhubung ke Order lain tidak ditampilkan.</p><div id="kanbanSpkOptions" class="kanban-spk-options"></div><div class="kanban-modal-actions"><button class="btn" id="kanbanCancelCreate" type="button">Batal</button><button class="btn primary" type="submit">Simpan Order</button></div></form></div></section>
-  <section id="kanbanDetail" class="kanban-modal" hidden><div class="kanban-modal-card" id="kanbanDetailContent"></div></section>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
@@ -555,7 +546,6 @@
   <script src="delivery.js?v=20261111" defer></script>
   <script src="invoice.js?v=20261216-purchase-summary-totalqty-v3" defer></script>
   <script src="script.js?v=20261216-spk-validation-v1" defer></script>
-  <script src="kanban.js?v=20261214-card-comments-v1" defer></script>
 </body>
 </html>
 
