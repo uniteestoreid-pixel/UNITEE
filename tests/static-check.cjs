@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'invoice.js', 'prompts.js', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql', 'supabase/migrations/20261209030515_enforce_advisory_lock_in_legacy_spk_saves.sql', 'supabase/migrations/20261209030900_export_workspace_spk_counters.sql', 'supabase/migrations/20261210093000_add_design_order_invoice_module.sql', 'supabase/migrations/20261210101000_add_design_invoice_logo_snapshot.sql', 'supabase/migrations/20261210103000_add_design_invoice_sequential_numbers.sql', 'supabase/migrations/20261210104000_fix_design_invoice_counter_upsert_alias.sql', 'supabase/migrations/20261210105000_seed_design_invoice_counter_from_legacy_records.sql']) {
+for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'invoice.js', 'prompts.js', 'prompt-admin.html', 'prompt-admin.js', 'supabase/migrations/20261222073551_prompt_library_admin_console.sql', 'supabase/migrations/20261222073854_prompt_admin_multi_admin_update_policy.sql', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql', 'supabase/migrations/20261209030515_enforce_advisory_lock_in_legacy_spk_saves.sql', 'supabase/migrations/20261209030900_export_workspace_spk_counters.sql', 'supabase/migrations/20261210093000_add_design_order_invoice_module.sql', 'supabase/migrations/20261210101000_add_design_invoice_logo_snapshot.sql', 'supabase/migrations/20261210103000_add_design_invoice_sequential_numbers.sql', 'supabase/migrations/20261210104000_fix_design_invoice_counter_upsert_alias.sql', 'supabase/migrations/20261210105000_seed_design_invoice_counter_from_legacy_records.sql']) {
   assert.ok(fs.existsSync(path.join(root, file)), 'Missing required file: ' + file);
 }
 
@@ -17,6 +17,8 @@ const accessories = read('accessories.js');
 const delivery = read('delivery.js');
 const invoice = read('invoice.js');
 const prompts = read('prompts.js');
+const promptAdminHtml = read('prompt-admin.html');
+const promptAdmin = read('prompt-admin.js');
 const invoiceNumberMigration = read('supabase/migrations/20261210103000_add_design_invoice_sequential_numbers.sql');
 const invoiceCounterFixMigration = read('supabase/migrations/20261210104000_fix_design_invoice_counter_upsert_alias.sql');
 const invoiceCounterSeedMigration = read('supabase/migrations/20261210105000_seed_design_invoice_counter_from_legacy_records.sql');
@@ -85,10 +87,24 @@ assert.match(html, /id="accessoryPage"/);
 assert.match(html, /id="deliveryPageTab"/);
 assert.match(html, /id="promptPageTab"/, 'Prompt Kebutuhan must be available in the main navigation');
 assert.match(html, /id="promptPage"/, 'Prompt Kebutuhan page must exist');
-assert.ok(html.includes('src="prompts.js?v=20261222-prompt-library-v1"'), 'Prompt library module must use a versioned asset URL');
+assert.ok(html.includes('src="prompts.js?v=20261222-prompt-library-v2"'), 'Prompt library module must use a versioned asset URL');
 assert.match(prompts, /DecompressionStream\("gzip"\)/, 'Prompt library must decode its bundled source content');
 assert.match(prompts, /Salin Prompt/, 'Every prompt must have a copy action');
 assert.match(prompts, /aria-readonly/, 'Prompt content must be displayed as read-only text');
+
+assert.match(html, /id="promptAdminLink"/, 'Workspace admins must have a link to the separate prompt console');
+assert.match(html, /src="prompts.js\?v=20261222-prompt-library-v2"/, 'Prompt reader must use the workspace-aware module');
+assert.match(prompts, /from\("prompt_library_items"\)/, 'Prompt reader must load shared workspace content');
+assert.match(promptAdminHtml, /id="adminLoginForm"/, 'Prompt console must have its own login panel');
+assert.match(promptAdminHtml, /id="promptEditorForm"/, 'Prompt console must include a prompt editor');
+assert.match(promptAdmin, /signInWithPassword/, 'Prompt console must use the shared SPK account authentication');
+assert.match(promptAdmin, /eq\("role", "admin"\)/, 'Prompt console must require an admin workspace role');
+assert.match(promptAdmin, /from\(TABLE\)/, 'Prompt console must manage the shared prompt table');
+assert.match(promptAdmin, /Muat Prompt Bawaan/, 'Prompt console must be able to initialize bundled prompts');
+assert.match(promptAdmin, /Backup JSON/, 'Prompt console must provide a JSON backup');
+assert.match(build, /'prompt-admin\.html'/, 'Production build must include the standalone prompt console');
+assert.match(build, /'prompt-admin\.js'/, 'Production build must include the prompt console logic');
+
 
 assert.match(html, /id="deliveryPage"/);
 assert.match(html, /src="delivery\.js/);
