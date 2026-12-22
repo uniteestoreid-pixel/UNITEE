@@ -351,17 +351,25 @@
     setBusy(true);
     status("Menyiapkan prompt bawaan…");
     try {
-      const rows = defaults.map((item, index) => ({
-        workspace_id: activeWorkspaceId,
-        slug: uniqueSlug(item.title),
-        title: item.title,
-        filename: item.filename || "",
-        content: item.content,
-        sort_order: (index + 1) * 10,
-        is_active: true,
-        created_by: currentUser.id,
-        updated_at: new Date().toISOString()
-      }));
+      const defaultSlugs = new Set();
+      const rows = defaults.map((item, index) => {
+        const baseSlug = slugify(item.title);
+        let slug = baseSlug;
+        let suffix = 2;
+        while (defaultSlugs.has(slug)) slug = (baseSlug.slice(0, 74) + "-" + suffix++).slice(0, 80);
+        defaultSlugs.add(slug);
+        return {
+          workspace_id: activeWorkspaceId,
+          slug,
+          title: item.title,
+          filename: item.filename || "",
+          content: item.content,
+          sort_order: (index + 1) * 10,
+          is_active: true,
+          created_by: currentUser.id,
+          updated_at: new Date().toISOString()
+        };
+      });
       const { error } = await client.from(TABLE).upsert(rows, { onConflict: "workspace_id,slug" });
       if (error) throw error;
       await loadPrompts();
@@ -460,7 +468,7 @@
     }
 
     currentUser = session.user;
-    if (handlingUserId === session.user.id && !$("#promptAdminConsole").hidden) return;
+    if (handlingUserId === session.user.id) return;
     handlingUserId = session.user.id;
     $("#adminEmail").value = session.user.email || $("#adminEmail").value;
     try {
