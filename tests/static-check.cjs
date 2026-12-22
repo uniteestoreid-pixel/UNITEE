@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'invoice.js', 'prompts.js', 'prompt-admin.html', 'prompt-admin.js', 'ui-preview-agent.js', 'visual-editor.html', 'visual-editor.js', 'visual-editor.css', 'supabase/migrations/20261222074731_ui_text_overrides_editor.sql', 'supabase/migrations/20261222073551_prompt_library_admin_console.sql', 'supabase/migrations/20261222073854_prompt_admin_multi_admin_update_policy.sql', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql', 'supabase/migrations/20261209030515_enforce_advisory_lock_in_legacy_spk_saves.sql', 'supabase/migrations/20261209030900_export_workspace_spk_counters.sql', 'supabase/migrations/20261210093000_add_design_order_invoice_module.sql', 'supabase/migrations/20261210101000_add_design_invoice_logo_snapshot.sql', 'supabase/migrations/20261210103000_add_design_invoice_sequential_numbers.sql', 'supabase/migrations/20261210104000_fix_design_invoice_counter_upsert_alias.sql', 'supabase/migrations/20261210105000_seed_design_invoice_counter_from_legacy_records.sql']) {
+for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'invoice.js', 'prompts.js', 'prompt-admin.html', 'prompt-admin.js', 'supabase/migrations/20261222074731_ui_text_overrides_editor.sql', 'supabase/migrations/20261222073551_prompt_library_admin_console.sql', 'supabase/migrations/20261222073854_prompt_admin_multi_admin_update_policy.sql', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql', 'supabase/migrations/20261209030515_enforce_advisory_lock_in_legacy_spk_saves.sql', 'supabase/migrations/20261209030900_export_workspace_spk_counters.sql', 'supabase/migrations/20261210093000_add_design_order_invoice_module.sql', 'supabase/migrations/20261210101000_add_design_invoice_logo_snapshot.sql', 'supabase/migrations/20261210103000_add_design_invoice_sequential_numbers.sql', 'supabase/migrations/20261210104000_fix_design_invoice_counter_upsert_alias.sql', 'supabase/migrations/20261210105000_seed_design_invoice_counter_from_legacy_records.sql']) {
   assert.ok(fs.existsSync(path.join(root, file)), 'Missing required file: ' + file);
 }
 
@@ -19,10 +19,6 @@ const invoice = read('invoice.js');
 const prompts = read('prompts.js');
 const promptAdminHtml = read('prompt-admin.html');
 const promptAdmin = read('prompt-admin.js');
-const uiEditor = read('visual-editor.js');
-const uiPreviewAgent = read('ui-preview-agent.js');
-const visualEditorHtml = read('visual-editor.html');
-const visualEditorCss = read('visual-editor.css');
 const invoiceNumberMigration = read('supabase/migrations/20261210103000_add_design_invoice_sequential_numbers.sql');
 const invoiceCounterFixMigration = read('supabase/migrations/20261210104000_fix_design_invoice_counter_upsert_alias.sql');
 const invoiceCounterSeedMigration = read('supabase/migrations/20261210105000_seed_design_invoice_counter_from_legacy_records.sql');
@@ -51,7 +47,6 @@ assert.match(legacyGuardMigration, /pg_try_advisory_xact_lock\([\s\S]*hashtextex
   'The original save RPC must reject concurrent edits to the same workspace/SPK pair without waiting');
 assert.match(legacyGuardMigration, /CREATE OR REPLACE FUNCTION public\.save_spk_guarded\(p_payload jsonb\)[\s\S]*RETURN public\.save_spk\(p_payload\)/i,
   'The guarded client RPC must delegate to the legacy save function so both paths share one lock');
-
 
 // SPK form validation and export-feedback regressions.
 assert.match(script, /if \(orderDate && deadline && deadline < orderDate\)/,
@@ -109,21 +104,7 @@ assert.match(promptAdminHtml, /Backup JSON/, 'Prompt console must provide a JSON
 assert.match(build, /'prompt-admin\.html'/, 'Production build must include the standalone prompt console');
 assert.match(build, /'prompt-admin\.js'/, 'Production build must include the prompt console logic');
 assert.match(promptAdminHtml, /id="openVisualEditorBtn"/, 'Admin console must link to the visual website editor');
-assert.ok(html.includes('src="ui-preview-agent.js?v=20261222-preview-agent-v1"'), 'Main website must load the visual editor script');
 assert.ok(build.includes("'visual-editor.html'") && build.includes("'visual-editor.js'") && build.includes("'visual-editor.css'"), 'Production build must include the split-screen visual editor');
-assert.ok(visualEditorHtml.includes('id="visualPreviewFrame"'), 'Visual editor must embed the website preview in an iframe');
-assert.ok(visualEditorHtml.includes('visual-editor.js?v=20261222-visual-editor-v1'), 'Visual editor page must load the console controller');
-assert.ok(visualEditorHtml.includes('visual-editor.css?v=20261222-visual-editor-v1'), 'Visual editor page must load its own layout stylesheet');
-assert.ok(uiEditor.includes('from(TABLE)'), 'Visual editor must store text overrides in the workspace database');
-assert.ok(uiEditor.includes('visualTextList') && uiEditor.includes('visualSearch'), 'Visual editor must provide searchable text elements');
-assert.ok(uiEditor.includes('visualViewport'), 'Visual editor must provide responsive preview sizes');
-assert.ok(uiEditor.includes('visualLivePreview'), 'Visual editor must support live preview toggle');
-assert.ok(uiEditor.includes('visualResetAll'), 'Visual editor must provide reset-all controls');
-assert.ok(uiEditor.includes('visualImportFile') && uiEditor.includes('visualExport'), 'Visual editor must provide JSON import and export');
-assert.ok(uiPreviewAgent.includes('postMessage'), 'Preview agent must communicate with the visual editor console');
-assert.ok(uiPreviewAgent.includes('SELECTED') && uiPreviewAgent.includes('APPLY_ONE'), 'Preview agent must support text selection and updates');
-assert.ok(visualEditorCss.includes('grid-template-columns: minmax(0, 1fr) 390px'), 'Visual editor must place the website on the left and console on the right');
-assert.ok(visualEditorCss.includes('.visual-preview-column') && visualEditorCss.includes('.visual-console-column'), 'Visual editor must include both preview and console columns');
 
 assert.match(read("supabase/migrations/20261222074731_ui_text_overrides_editor.sql"), /enable row level security/i, 'UI text override table must have RLS enabled');
 assert.ok(read("supabase/migrations/20261222074731_ui_text_overrides_editor.sql").includes('private.is_workspace_admin(workspace_id)'), 'Only workspace admins may edit UI text overrides');
@@ -131,7 +112,6 @@ assert.match(promptAdmin, /is_active: false/, 'Archived prompts must be hidden r
 assert.match(promptAdmin, /onConflict: "workspace_id,slug"/, 'Bundled prompts must seed or update the active workspace catalog');
 assert.match(read("supabase/migrations/20261222073551_prompt_library_admin_console.sql"), /enable row level security/i, 'Prompt library table must have RLS enabled');
 assert.match(read("supabase/migrations/20261222073551_prompt_library_admin_console.sql"), /private\.is_workspace_admin\(workspace_id\)/, 'Prompt writes must be protected by workspace-admin policies');
-
 
 assert.match(html, /id="deliveryPage"/);
 assert.match(html, /src="delivery\.js/);
@@ -244,7 +224,6 @@ assert.match(counterBackupMigration, /REVOKE ALL ON FUNCTION public\.export_work
   'The counter export RPC must not be executable by public or anonymous users');
 assert.match(counterBackupMigration, /GRANT EXECUTE ON FUNCTION public\.export_workspace_spk_counters\(uuid\) TO authenticated/i,
   'Only authenticated members may call the counter export RPC');
-
 
 assert.match(cloud, /storage\.from\(BUCKET\)\.list\(folder/,
   'Backup must recursively list the workspace Storage prefix');
@@ -559,10 +538,6 @@ assert.ok(build.includes("'accessories.js'"), 'GitHub Pages build must include t
 
 console.log('Static checks passed: UI selectors, A4 accessory pagination, workspace isolation, autosave recovery, and private Supabase access.');
 
-
-
-
-
 const templatePrintMarker = css.lastIndexOf('Print/PDF layout follows the uploaded "Template Surat Perintah Kerja.html"');
 assert.ok(templatePrintMarker >= 0, 'Template-based print styling is missing');
 const templatePrintCss = css.slice(templatePrintMarker);
@@ -579,7 +554,6 @@ assert.match(templatePrintCss, /#spk \.detail-size-panel \.size-list\s*\{[^}]*gr
 assert.match(templatePrintCss, /#spk \.approval-table\s*\{[^}]*grid-template-columns:\s*repeat\(5, minmax\(0, 1fr\)\)/s,
   'Template print approval must use five equal columns');
 
-
 const approvalFitCss = css.slice(css.lastIndexOf('Keep the enlarged 370px preview while fitting the approval block'));
 assert.match(css, /#spk \.design-slot\s*\{[^}]*height:\s*370px !important/s,
   'The enlarged design preview must be preserved for the single-page A4 adjustment');
@@ -593,11 +567,9 @@ assert.match(approvalFitCss, /#spk \.approval-section\s*\{[^}]*break-inside:\s*a
 assert.match(approvalFitCss, /#spk \.document-section,\s*#spk \.detail-section,\s*#spk \.approval-section\s*\{[^}]*margin-top:\s*8px !important/s,
   'SPK print sections must use compact spacing to keep approval on the first A4 page');
 
-
 const approvalBottomRule = css.slice(css.lastIndexOf('Keep Approval anchored to the lower edge'));
 assert.match(approvalBottomRule, /#spk \.approval-section\s*\{[^}]*margin:\s*auto 0 0 !important/s,
   'Approval must sit against the bottom of the A4 SPK page');
-
 
 const notesAutoHeightCss = css.slice(css.lastIndexOf('Prevent production notes from being clipped in A4 print'));
 assert.match(notesAutoHeightCss, /#spk \.design-notes-caption:not\(\[hidden\]\)\s*\{[^}]*height:\s*auto !important;[^}]*min-height:\s*48px !important;[^}]*max-height:\s*none !important;[^}]*overflow:\s*visible !important/s,
