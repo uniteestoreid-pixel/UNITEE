@@ -107,7 +107,7 @@ assert.match(build, /'prompt-admin\.js'/, 'Production build must include the pro
 assert.match(promptAdmin, /is_active: false/, 'Archived prompts must be hidden rather than immediately erased');
 assert.match(promptAdmin, /onConflict: "workspace_id,slug"/, 'Bundled prompts must seed or update the active workspace catalog');
 assert.match(read("supabase/migrations/20261222073551_prompt_library_admin_console.sql"), /enable row level security/i, 'Prompt library table must have RLS enabled');
-assert.match(read("supabase/migrations/20261222073551_prompt_library_admin_console.sql"), /private\\.is_workspace_admin\\(workspace_id\\)/, 'Prompt writes must be protected by workspace-admin policies');
+assert.match(read("supabase/migrations/20261222073551_prompt_library_admin_console.sql"), /private\.is_workspace_admin\(workspace_id\)/, 'Prompt writes must be protected by workspace-admin policies');
 
 
 assert.match(html, /id="deliveryPage"/);
