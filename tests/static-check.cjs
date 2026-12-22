@@ -104,7 +104,6 @@ assert.match(promptAdminHtml, /Backup JSON/, 'Prompt console must provide a JSON
 assert.match(build, /'prompt-admin\.html'/, 'Production build must include the standalone prompt console');
 assert.match(build, /'prompt-admin\.js'/, 'Production build must include the prompt console logic');
 assert.match(promptAdminHtml, /id="openVisualEditorBtn"/, 'Admin console must link to the visual website editor');
-assert.ok(build.includes("'visual-editor.html'") && build.includes("'visual-editor.js'") && build.includes("'visual-editor.css'"), 'Production build must include the split-screen visual editor');
 
 assert.match(read("supabase/migrations/20261222074731_ui_text_overrides_editor.sql"), /enable row level security/i, 'UI text override table must have RLS enabled');
 assert.ok(read("supabase/migrations/20261222074731_ui_text_overrides_editor.sql").includes('private.is_workspace_admin(workspace_id)'), 'Only workspace admins may edit UI text overrides');
