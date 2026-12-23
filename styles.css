@@ -680,7 +680,15 @@ body.accessory-mode .header-actions > :not(#accountMenuBtn) { display: none !imp
 }
 .accessory-signatures strong { padding: 6px 3px; background: #f1f5f9; text-align: center; font-size: 9px; }
 .accessory-signatures span { padding: 5px; overflow-wrap: anywhere; text-align: center; }
-.accessory-history { display: grid; gap: 8px; }
+.accessory-history-card {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+.accessory-history {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
 .accessory-history-row {
   display: flex;
   align-items: center;
@@ -864,6 +872,7 @@ body.accessory-mode .header-actions > :not(#accountMenuBtn) { display: none !imp
   .accessory-document-title { text-align: left; }
   .accessory-document-meta { grid-template-columns: 1fr; }
   .accessory-signatures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .accessory-history { grid-template-columns: minmax(0, 1fr); }
   .accessory-history-row { align-items: flex-start; flex-direction: column; }
   .accessory-history-actions { width: 100%; }
 }
