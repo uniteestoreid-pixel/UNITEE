@@ -93,6 +93,9 @@ assert.ok(css.includes('UNITEE shared module theme alignment'), 'Accessory, deli
 assert.match(html, /class="delivery-item-head"[^>]*><span aria-hidden="true"><\/span><span>Nama barang<\/span><span>Jumlah<\/span><span>Keterangan<\/span>/, 'Delivery item labels must include the row-number spacer');
 assert.match(css, /\.delivery-item-head\s*\{[^}]*grid-template-columns:\s*24px minmax\(0, 1\.45fr\) minmax\(70px, \.48fr\) minmax\(0, 1fr\)/s, 'Delivery item labels must align with the four-column data rows');
 assert.ok(css.includes('.accessory-editor-card') && css.includes('.delivery-editor-card') && css.includes('.invoice-editor-card'), 'All secondary modules must use matching editor card styles');
+assert.match(html, /<aside class="accessory-side">[\s\S]*?<\/aside>\s*<section class="accessory-history-card">/, 'Accessory archive must sit below the editor and preview columns');
+assert.match(css, /\.accessory-history-card\s*\{\s*grid-column:\s*1 \/ -1;/, 'Accessory archive must span the full layout width');
+assert.match(css, /\.accessory-history\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/, 'Accessory archive entries must use a responsive two-column list');
 assert.ok(css.includes('.accessory-section-head') && css.includes('.delivery-section-head') && css.includes('.invoice-section-head'), 'All secondary modules must use matching section header styles');
 assert.ok(css.includes('grid-template-columns: minmax(360px, 440px) minmax(0, 1fr)'), 'Secondary modules must share the main SPK form and preview proportions');
 assert.ok(css.includes('box-shadow: 6px 6px 0 #111111'), 'Secondary module cards must use the bold black card shadow');
