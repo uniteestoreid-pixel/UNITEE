@@ -6530,6 +6530,13 @@ body.prompt-admin-mode { min-height: 100vh; }
 
   .delivery-preview-tools { gap: 7px; }
 
+  /* Surat Jalan row numbers occupy the first grid column; keep labels aligned. */
+  .delivery-item-head {
+    grid-template-columns: 24px minmax(0, 1.45fr) minmax(70px, .48fr) minmax(0, 1fr);
+    gap: 8px;
+    padding: 0 0 6px;
+  }
+
   .delivery-logo-picker select {
     min-height: 30px;
     padding: 5px 8px;
