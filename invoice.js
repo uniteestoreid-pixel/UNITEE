@@ -209,6 +209,9 @@
       input.placeholder = field.placeholder;
       input.value = field.value;
       input.dataset.invoiceField = field.key;
+      if (field.key === "quantity") {
+        input.addEventListener("input", () => { row.dataset.quantityTouched = "true"; });
+      }
       if (field.min != null) input.min = field.min;
       if (field.key === "quantity" || field.key === "unit_price") {
         input.step = "1";
@@ -252,7 +255,8 @@
       const description = get("description");
       const rawQty = get("quantity");
       const rawPrice = get("unit_price");
-      if (!description && rawPrice === "") return;
+      const quantityWasEdited = row.dataset.quantityTouched === "true";
+      if (!description && rawPrice === "" && !quantityWasEdited) return;
       const quantity = rawQty === "" ? 0 : Number(rawQty);
       const unitPrice = rawPrice === "" ? 0 : Number(rawPrice);
       const lineTotal = quantity * unitPrice;
