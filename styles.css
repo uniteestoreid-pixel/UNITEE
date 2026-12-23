@@ -6170,3 +6170,105 @@ body.prompt-admin-mode { min-height: 100vh; }
   body::before,
   body::after { display: none !important; }
 }
+
+/* UNITEE-lengkap.zip — apparel ornaments and workspace preview refinements */
+@media screen {
+  body::before,
+  body::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  #latar-ornamen {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    transition: translate .4s ease-out;
+  }
+
+  #latar-ornamen svg {
+    position: absolute;
+    width: 68px;
+    height: 68px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    opacity: .24;
+    animation: unitee-ornamen-melayang 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes unitee-ornamen-melayang {
+    from { translate: 0 -14px; rotate: -9deg; }
+    to { translate: 0 14px; rotate: 9deg; }
+  }
+
+  .app-header,
+  .page-nav,
+  .mode-notice,
+  .cloud-panel,
+  .app,
+  .accessory-page,
+  .delivery-page,
+  .invoice-page,
+  .prompt-page {
+    position: relative;
+    z-index: 1;
+  }
+
+  .app section:has(> .preview-toolbar) {
+    padding: 14px;
+  }
+
+  .app .editor .panel > .panel-head {
+    background: #0d0d0d;
+    border-bottom: 4px solid #c8102e;
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+
+  .app .editor .panel > .panel-head :is(h2, h3, span, strong, small, div) {
+    color: #ffffff;
+    background: transparent;
+    border-color: #777777;
+  }
+
+  .app .editor .panel > .panel-head h2::after {
+    display: none;
+  }
+
+  .app section.editor {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  @media (min-width: 981px) {
+    .app section.preview-wrap,
+    .app .accessory-preview-card,
+    .app .delivery-preview-card,
+    .app .invoice-preview-side {
+      position: sticky;
+      top: 12px;
+      align-self: start;
+      max-height: calc(100vh - 24px);
+      overflow: auto;
+    }
+  }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+  #latar-ornamen svg {
+    animation: none !important;
+  }
+}
+
+@media print {
+  #latar-ornamen {
+    display: none !important;
+  }
+}
