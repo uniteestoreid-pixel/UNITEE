@@ -95,7 +95,7 @@ assert.ok(css.includes('body::before') && css.includes('content: none !important
 assert.ok(css.includes('@keyframes unitee-latar'), 'Animated diagonal background must be included');
 assert.ok(css.includes('prefers-reduced-motion: reduce'), 'Animation must respect reduced-motion accessibility');
 assert.ok(css.includes('@media print') && css.includes('body::before'), 'Animated background must not appear in print output');
-assert.ok(html.includes('styles.css?v=20261222-unitee-animated-v1'), 'Main page must load the refreshed theme stylesheet');
+assert.ok(html.includes('styles.css?v=20261223-unitee-zip-v1'), 'Main page must load the refreshed theme stylesheet');
 
 assert.match(html, /id="promptPage"/, 'Prompt Kebutuhan page must exist');
 assert.ok(html.includes('src="prompts.js?v=20261222-prompt-library-v3"'), 'Prompt library module must use a versioned asset URL');
@@ -115,7 +115,7 @@ assert.match(html, /id="deliveryPage"/);
 assert.match(html, /src="delivery\.js/);
 assert.match(html, /src="accessories\.js"/);
 assert.ok(html.includes('src="invoice.js?v=20261216-purchase-summary-totalqty-v3"'), 'Invoice module must use the current cache version');
-assert.ok(html.includes('href="styles.css?v=20261222-unitee-animated-v1"'), 'Invoice layout stylesheet must use the current cache version');
+assert.ok(html.includes('href="styles.css?v=20261223-unitee-zip-v1"'), 'Invoice layout stylesheet must use the current cache version');
 assert.match(html, /A4 · Portrait/, 'Invoice preview must identify the portrait page orientation');
 assert.ok(script.includes('2: "VENTURO", 3: "RYTMO", 4: "FORME"'), 'SPK logo slots must map Venturo and Forme to the corrected slots');
 assert.match(css, /@page invoice-a4\s*\{\s*size:\s*210mm 297mm;/,
