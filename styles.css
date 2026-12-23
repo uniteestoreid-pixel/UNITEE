@@ -6272,3 +6272,359 @@ body.prompt-admin-mode { min-height: 100vh; }
     display: none !important;
   }
 }
+
+
+
+/* UNITEE shared module theme alignment */
+@media screen {
+  .accessory-page,
+  .delivery-page,
+  .invoice-page {
+    color: #111111;
+  }
+
+  .accessory-page-head h1,
+  .delivery-page-head h1,
+  .invoice-page-head h1 {
+    color: #111111;
+    font-weight: 900;
+    letter-spacing: -.025em;
+  }
+
+  .accessory-page-head h1::after,
+  .delivery-page-head h1::after,
+  .invoice-page-head h1::after {
+    content: "";
+    display: block;
+    width: 42px;
+    height: 5px;
+    margin-top: 7px;
+    background: #c8102e;
+    transform: skewX(-30deg);
+  }
+
+  .accessory-intro,
+  .delivery-intro,
+  .invoice-intro { color: #66717d; }
+
+  .accessory-status,
+  .delivery-status,
+  .invoice-status {
+    border: 1px solid #d9d9d9;
+    border-left: 7px solid #c8102e;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #505050;
+    box-shadow: 3px 3px 0 #111111;
+  }
+
+  .accessory-layout,
+  .delivery-layout,
+  .invoice-layout {
+    grid-template-columns: minmax(360px, 440px) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+
+  .accessory-editor-card,
+  .accessory-preview-card,
+  .accessory-history-card,
+  .delivery-editor-card,
+  .delivery-preview-card,
+  .delivery-history-card,
+  .invoice-editor-card,
+  .invoice-preview-side {
+    min-width: 0;
+    padding: 18px;
+    border: 2px solid #111111;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 6px 6px 0 #111111;
+  }
+
+  .accessory-card-head,
+  .accessory-section-head,
+  .delivery-card-head,
+  .delivery-section-head,
+  .invoice-card-head,
+  .invoice-preview-toolbar,
+  .invoice-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 46px;
+    margin: 0 0 14px;
+    padding: 9px 11px;
+    border: 0;
+    border-bottom: 4px solid #c8102e;
+    border-radius: 6px;
+    background: #0d0d0d;
+    color: #ffffff;
+  }
+
+  .accessory-card-head h2,
+  .accessory-section-head h2,
+  .delivery-card-head h2,
+  .delivery-section-head h2,
+  .invoice-card-head h2,
+  .invoice-preview-toolbar h2,
+  .invoice-section-head h2 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: -.01em;
+  }
+
+  .accessory-card-head .eyebrow,
+  .accessory-section-head .eyebrow,
+  .delivery-card-head .eyebrow,
+  .delivery-section-head .eyebrow,
+  .invoice-card-head .eyebrow,
+  .invoice-preview-toolbar .eyebrow,
+  .invoice-section-head .eyebrow {
+    margin: 0 0 3px;
+    color: #d7d7d7;
+    font-size: 8px;
+    letter-spacing: .12em;
+  }
+
+  .accessory-count,
+  .accessory-number,
+  .delivery-count,
+  .delivery-number,
+  .invoice-item-count,
+  .invoice-number,
+  .invoice-preview-toolbar > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 25px;
+    padding: 5px 8px;
+    border: 1px solid #747474;
+    border-radius: 5px;
+    background: #1a1a1a;
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 850;
+    white-space: nowrap;
+  }
+
+  .accessory-form-grid,
+  .accessory-approval-grid,
+  .delivery-form-grid,
+  .invoice-form-grid,
+  .invoice-payment-grid { gap: 12px; }
+
+  .accessory-field,
+  .delivery-field,
+  .invoice-form-grid label,
+  .invoice-payment-grid label,
+  .invoice-field-block {
+    color: #111111;
+    font-size: 11px;
+    font-weight: 750;
+  }
+
+  .accessory-field input,
+  .accessory-field select,
+  .accessory-field textarea,
+  .delivery-field input,
+  .delivery-field select,
+  .delivery-item-row input,
+  .invoice-form-grid input,
+  .invoice-payment-grid input,
+  .invoice-field-block input,
+  .invoice-field-block textarea,
+  .invoice-item-row input,
+  .delivery-logo-picker select {
+    min-height: 40px;
+    border: 1px solid #bfc4ca;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #111111;
+    font-size: 12px;
+  }
+
+  .accessory-field :is(input, select, textarea):focus,
+  .delivery-field :is(input, select):focus,
+  .delivery-item-row input:focus,
+  .invoice-page :is(input, select, textarea):focus {
+    outline: 0;
+    border-color: #c8102e;
+    box-shadow: 0 0 0 3px rgb(200 16 46 / 18%);
+  }
+
+  .accessory-section-head,
+  .delivery-section-head,
+  .invoice-section-head {
+    margin: 18px 0 12px;
+    padding-top: 9px;
+    border-top: 0;
+  }
+
+  .accessory-item-row,
+  .delivery-total-card,
+  .invoice-editor-totals {
+    border: 1px solid #c9cdd2;
+    border-radius: 7px;
+    background: #ffffff;
+  }
+
+  .accessory-add-btn,
+  .delivery-item-actions .btn,
+  .delivery-footer-actions .btn,
+  .invoice-add-item {
+    border: 2px solid #111111;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #111111;
+    font-weight: 850;
+  }
+
+  .accessory-page .btn.primary,
+  .delivery-page .btn.primary,
+  .invoice-page .btn.primary {
+    border: 2px solid #c8102e;
+    border-radius: 6px;
+    background: #c8102e;
+    color: #ffffff;
+    box-shadow: 0 4px 0 #6d0919;
+    font-weight: 850;
+  }
+
+  .accessory-page .btn:not(.primary),
+  .delivery-page .btn:not(.primary),
+  .invoice-page .btn:not(.primary),
+  .accessory-history-actions .btn,
+  .delivery-history-actions .btn,
+  .invoice-history-actions button {
+    border: 2px solid #111111;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #111111;
+    font-weight: 800;
+  }
+
+  .accessory-page .btn.primary:hover,
+  .delivery-page .btn.primary:hover,
+  .invoice-page .btn.primary:hover {
+    background: #a90d26;
+    border-color: #a90d26;
+  }
+
+  .accessory-number,
+  .delivery-number,
+  .invoice-number {
+    border-color: #c8102e;
+    background: #c8102e;
+    color: #ffffff;
+  }
+
+  .accessory-side,
+  .delivery-side { gap: 18px; }
+
+  .accessory-preview-card > .accessory-card-head,
+  .delivery-preview-card > .delivery-card-head { margin-bottom: 13px; }
+
+  .delivery-preview-tools { gap: 7px; }
+
+  .delivery-logo-picker select {
+    min-height: 30px;
+    padding: 5px 8px;
+    border-color: #777777;
+    background: #1a1a1a;
+    color: #ffffff;
+    font-size: 9px;
+  }
+
+  .invoice-history-card {
+    margin-top: 18px;
+    padding: 12px;
+    border: 1px solid #c9cdd2;
+    border-radius: 7px;
+    background: #ffffff;
+    box-shadow: none;
+  }
+
+  .invoice-history-card > .invoice-card-head { margin: 0 0 12px; }
+  .invoice-preview-toolbar { margin: 0 0 14px; }
+  .invoice-preview-side { padding: 16px; }
+
+  .invoice-document {
+    border: 1px solid #111111;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 9%);
+  }
+
+  .invoice-editor-totals .grand,
+  .invoice-editor-totals .outstanding { border-top-color: #c8102e; }
+
+  .invoice-editor-totals .grand strong,
+  .invoice-editor-totals .outstanding strong { color: #c8102e; }
+
+  .invoice-history-actions .archive,
+  .invoice-remove-row,
+  .delivery-history-actions .delivery-history-archive {
+    border-color: #c8102e;
+    color: #c8102e;
+  }
+
+  @media (min-width: 1101px) {
+    .accessory-preview-card,
+    .delivery-preview-card,
+    .invoice-preview-side {
+      position: sticky;
+      top: 12px;
+      align-self: start;
+      max-height: calc(100vh - 24px);
+      overflow: auto;
+    }
+  }
+
+  @media (max-width: 1100px) {
+    .accessory-layout,
+    .delivery-layout,
+    .invoice-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .accessory-preview-card,
+    .delivery-preview-card,
+    .invoice-preview-side {
+      position: static;
+      max-height: none;
+      overflow: visible;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .accessory-page,
+    .delivery-page,
+    .invoice-page { width: calc(100% - 24px); }
+
+    .accessory-editor-card,
+    .accessory-preview-card,
+    .accessory-history-card,
+    .delivery-editor-card,
+    .delivery-preview-card,
+    .delivery-history-card,
+    .invoice-editor-card,
+    .invoice-preview-side {
+      padding: 12px;
+      box-shadow: 4px 4px 0 #111111;
+    }
+
+    .accessory-card-head,
+    .accessory-section-head,
+    .delivery-card-head,
+    .delivery-section-head,
+    .invoice-card-head,
+    .invoice-preview-toolbar,
+    .invoice-section-head {
+      min-height: 42px;
+      padding: 8px;
+    }
+  }
+}
