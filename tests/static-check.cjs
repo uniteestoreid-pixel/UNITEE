@@ -86,6 +86,12 @@ assert.match(html, /id="deliveryPageTab"/);
 assert.match(html, /id="promptPageTab"/, 'Prompt Kebutuhan must be available in the main navigation');
 
 assert.ok(css.includes('UNITEE Red / Black theme from UNITEE-animasi reference'), 'UNITEE red/black visual theme must be included');
+assert.ok(css.includes('UNITEE shared module theme alignment'), 'Accessory, delivery and invoice modules must share the refreshed UNITEE theme');
+assert.ok(css.includes('.accessory-editor-card') && css.includes('.delivery-editor-card') && css.includes('.invoice-editor-card'), 'All secondary modules must use matching editor card styles');
+assert.ok(css.includes('.accessory-section-head') && css.includes('.delivery-section-head') && css.includes('.invoice-section-head'), 'All secondary modules must use matching section header styles');
+assert.ok(css.includes('grid-template-columns: minmax(360px, 440px) minmax(0, 1fr)'), 'Secondary modules must share the main SPK form and preview proportions');
+assert.ok(css.includes('box-shadow: 6px 6px 0 #111111'), 'Secondary module cards must use the bold black card shadow');
+assert.ok(css.includes('@media screen') && css.includes('@media print'), 'Secondary module theme must remain separate from print styling');
 assert.ok(html.includes('src="latar.js?v=2"'), 'The main page must load apparel ornaments');
 assert.ok(build.includes("'latar.js'"), 'The production build must include the ornament script');
 assert.ok(latar.includes('latar-ornamen') && latar.includes('pointermove'), 'The apparel ornament script must render and respond to pointer movement');
