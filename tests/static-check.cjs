@@ -87,8 +87,8 @@ assert.match(html, /id="deliveryPageTab"/);
 assert.match(html, /id="promptPageTab"/, 'Prompt Kebutuhan must be available in the main navigation');
 
 assert.ok(css.includes('UNITEE Red / Black theme from UNITEE-animasi reference'), 'UNITEE red/black visual theme must be included');
-assert.match(deployWorkflow, /name: github-pages-\\$\\{\\{ github\\.run_id \\}\\}-\\$\\{\\{ github\\.run_attempt \\}\\}/, 'GitHub Pages artifact names must be unique per workflow attempt');
-assert.match(deployWorkflow, /artifact_name: github-pages-\\$\\{\\{ github\\.run_id \\}\\}-\\$\\{\\{ github\\.run_attempt \\}\\}/, 'GitHub Pages deploy must select the artifact from the same run attempt');
+assert.match(deployWorkflow, /name: github-pages-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/, 'GitHub Pages artifact names must be unique per workflow attempt');
+assert.match(deployWorkflow, /artifact_name: github-pages-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/, 'GitHub Pages deploy must select the artifact from the same run attempt');
 assert.ok(css.includes('UNITEE shared module theme alignment'), 'Accessory, delivery and invoice modules must share the refreshed UNITEE theme');
 assert.match(html, /class="delivery-item-head"[^>]*><span aria-hidden="true"><\/span><span>Nama barang<\/span><span>Jumlah<\/span><span>Keterangan<\/span>/, 'Delivery item labels must include the row-number spacer');
 assert.match(css, /\.delivery-item-head\s*\{[^}]*grid-template-columns:\s*24px minmax\(0, 1\.45fr\) minmax\(70px, \.48fr\) minmax\(0, 1fr\)/s, 'Delivery item labels must align with the four-column data rows');
