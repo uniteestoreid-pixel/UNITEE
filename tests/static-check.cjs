@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'invoice.js', 'prompts.js', 'latar.js', 'supabase/migrations/20261222074731_ui_text_overrides_editor.sql', 'supabase/migrations/20261222073551_prompt_library_admin_console.sql', 'supabase/migrations/20261222073854_prompt_admin_multi_admin_update_policy.sql', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql', 'supabase/migrations/20261209030515_enforce_advisory_lock_in_legacy_spk_saves.sql', 'supabase/migrations/20261209030900_export_workspace_spk_counters.sql', 'supabase/migrations/20261210093000_add_design_order_invoice_module.sql', 'supabase/migrations/20261210101000_add_design_invoice_logo_snapshot.sql', 'supabase/migrations/20261210103000_add_design_invoice_sequential_numbers.sql', 'supabase/migrations/20261210104000_fix_design_invoice_counter_upsert_alias.sql', 'supabase/migrations/20261210105000_seed_design_invoice_counter_from_legacy_records.sql']) {
+for (const file of ['index.html', 'styles.css', 'script.js', 'cloud.js', 'config.js', 'build-config.cjs', 'package.json', 'accessories.js', 'delivery.js', 'invoice.js', 'prompts.js', 'latar.js', 'supabase/migrations/20261222074731_ui_text_overrides_editor.sql', 'supabase/migrations/20261222073551_prompt_library_admin_console.sql', 'supabase/migrations/20261222073854_prompt_admin_multi_admin_update_policy.sql', 'supabase/migrations/20261031111600_add_accessory_spk_module.sql', 'supabase/migrations/20261111034000_add_delivery_note_module.sql', 'supabase/migrations/20261111040000_add_delivery_note_logo_selection.sql', 'supabase/migrations/20261209025505_limit_spk_save_row_lock_wait.sql', 'supabase/migrations/20261209030104_guard_spk_save_concurrency.sql', 'supabase/migrations/20261209030515_enforce_advisory_lock_in_legacy_spk_saves.sql', 'supabase/migrations/20261209030900_export_workspace_spk_counters.sql', 'supabase/migrations/20261210093000_add_design_order_invoice_module.sql', 'supabase/migrations/20261210101000_add_design_invoice_logo_snapshot.sql', 'supabase/migrations/20261210103000_add_design_invoice_sequential_numbers.sql', 'supabase/migrations/20261210104000_fix_design_invoice_counter_upsert_alias.sql', 'supabase/migrations/20261210105000_seed_design_invoice_counter_from_legacy_records.sql', '.github/workflows/deploy-pages.yml']) {
   assert.ok(fs.existsSync(path.join(root, file)), 'Missing required file: ' + file);
 }
 
@@ -30,6 +30,7 @@ const legacyGuardMigration = read('supabase/migrations/20261209030515_enforce_ad
 const counterBackupMigration = read('supabase/migrations/20261209030900_export_workspace_spk_counters.sql');
 const config = read('config.js');
 const build = read('build-config.cjs');
+const deployWorkflow = read('.github/workflows/deploy-pages.yml');
 const migration = read('supabase/migrations/20261028074039_initial_spk_generator_schema.sql');
 assert.match(saveLockMigration, /ALTER FUNCTION public\.save_spk\(jsonb\) SET lock_timeout = '5s'/,
   'SPK save RPC must fail fast rather than hold PostgREST connections in a row-lock queue');
@@ -86,6 +87,8 @@ assert.match(html, /id="deliveryPageTab"/);
 assert.match(html, /id="promptPageTab"/, 'Prompt Kebutuhan must be available in the main navigation');
 
 assert.ok(css.includes('UNITEE Red / Black theme from UNITEE-animasi reference'), 'UNITEE red/black visual theme must be included');
+assert.match(deployWorkflow, /name: github-pages-\\$\\{\\{ github\\.run_id \\}\\}-\\$\\{\\{ github\\.run_attempt \\}\\}/, 'GitHub Pages artifact names must be unique per workflow attempt');
+assert.match(deployWorkflow, /artifact_name: github-pages-\\$\\{\\{ github\\.run_id \\}\\}-\\$\\{\\{ github\\.run_attempt \\}\\}/, 'GitHub Pages deploy must select the artifact from the same run attempt');
 assert.ok(css.includes('UNITEE shared module theme alignment'), 'Accessory, delivery and invoice modules must share the refreshed UNITEE theme');
 assert.match(html, /class="delivery-item-head"[^>]*><span aria-hidden="true"><\/span><span>Nama barang<\/span><span>Jumlah<\/span><span>Keterangan<\/span>/, 'Delivery item labels must include the row-number spacer');
 assert.match(css, /\.delivery-item-head\s*\{[^}]*grid-template-columns:\s*24px minmax\(0, 1\.45fr\) minmax\(70px, \.48fr\) minmax\(0, 1fr\)/s, 'Delivery item labels must align with the four-column data rows');
