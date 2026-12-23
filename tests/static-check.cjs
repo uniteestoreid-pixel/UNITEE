@@ -165,6 +165,8 @@ assert.match(invoice, /const totalQuantity = items\.reduce\(\(sum, item\) => sum
   'Total quantity must be calculated from all purchase item rows');
 assert.match(invoice, /Number\.isSafeInteger\(totals\.totalQuantity\)/,
   'Total quantity must be validated as a safe integer');
+assert.match(invoice, /row\.dataset\.quantityTouched = "true"/, 'Editing a quantity-only invoice row must mark it as intentionally entered');
+assert.match(invoice, /!description && rawPrice === "" && !quantityWasEdited/, 'A quantity-edited row must not be silently skipped during invoice validation');
 assert.match(html, /<h2>Data Pembelian<\/h2>/, 'The editor must use a purchase-only data heading');
 assert.match(html, /Tanggal Pembelian<input id="invDate"/, 'The purchase editor must retain purchase date');
 assert.match(html, /Nama Customer[\s\S]*?id="invCustomer"/, 'The purchase editor must retain customer name');
