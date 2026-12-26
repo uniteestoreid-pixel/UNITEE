@@ -124,7 +124,7 @@ assert.match(prompts, /DecompressionStream\("gzip"\)/, 'Prompt library must deco
 assert.match(prompts, /Salin Prompt/, 'Every prompt must have a copy action');
 assert.match(prompts, /aria-readonly/, 'Prompt content must be displayed as read-only text');
 
-assert.match(html, /src="prompts.js\\?v=20261226-prompt-admin-inline-v2"/, 'Prompt reader must use the workspace-aware module');
+assert.match(html, /src="prompts.js\?v=20261226-prompt-admin-inline-v2"/, 'Prompt reader must use the workspace-aware module');
 assert.match(prompts, /from\("prompt_library_items"\)/, 'Prompt reader must load shared workspace content');
 
 assert.match(read("supabase/migrations/20261222074731_ui_text_overrides_editor.sql"), /enable row level security/i, 'UI text override table must have RLS enabled');
