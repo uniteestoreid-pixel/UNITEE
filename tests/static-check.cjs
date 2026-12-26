@@ -85,6 +85,13 @@ assert.match(html, /id="accessoryPageTab"/);
 assert.match(html, /id="accessoryPage"/);
 assert.match(html, /id="deliveryPageTab"/);
 assert.match(html, /id="promptPageTab"/, 'Prompt Kebutuhan must be available in the main navigation');
+assert.match(html, /id="promptAddBtn"/, 'Prompt Kebutuhan must expose an add-prompt action to admins');
+assert.match(html, /id="promptEditToggleBtn"/, 'Prompt Kebutuhan must expose an edit mode action to admins');
+assert.match(html, /id="promptEditorDialog"/, 'Prompt Kebutuhan must provide an inline prompt editor dialog');
+assert.match(prompts, /cloudContext\(\)/, 'Prompt management must require an active admin workspace');
+assert.match(prompts, /\.from\("prompt_library_items"\)[\s\S]*?\.insert\(/, 'Admins must be able to add workspace prompt records');
+assert.match(prompts, /\.from\("prompt_library_items"\)[\s\S]*?\.update\(/, 'Admins must be able to edit workspace prompt records');
+assert.match(prompts, /promptEditMode/, 'Prompt cards must support the admin edit mode');
 
 assert.ok(css.includes('UNITEE Red / Black theme from UNITEE-animasi reference'), 'UNITEE red/black visual theme must be included');
 assert.match(deployWorkflow, /name: github-pages-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/, 'GitHub Pages artifact names must be unique per workflow attempt');
