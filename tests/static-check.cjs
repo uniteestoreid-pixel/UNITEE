@@ -98,7 +98,7 @@ assert.match(deployWorkflow, /name: github-pages-\$\{\{ github\.run_id \}\}-\$\{
 assert.match(deployWorkflow, /artifact_name: github-pages-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/, 'GitHub Pages deploy must select the artifact from the same run attempt');
 assert.ok(css.includes('UNITEE shared module theme alignment'), 'Accessory, delivery and invoice modules must share the refreshed UNITEE theme');
 assert.ok(css.includes('UNITEE document identity — screen preview and A4 print'), 'All printable documents must use the UNITEE document identity');
-assert.ok(html.includes('styles.css?v=20261226-unitee-documents-print-v1'), 'Main page must load the red-dominant UNITEE theme');
+assert.ok(html.includes('styles.css?v=20261226-unitee-documents-print-v1'), 'Main page must load the previous balanced UNITEE black/red theme');
 assert.match(css, /body\.accessory-mode \.accessory-document-section > h3[\s\S]*?background: #111111 !important/, 'Accessory print section headings must use the black UNITEE bar');
 assert.match(css, /body\.delivery-mode \.delivery-print-table thead[\s\S]*?background: #111111 !important/, 'Delivery print table headings must use the UNITEE black bar');
 assert.match(css, /body\.invoice-mode \.purchase-summary-table thead th[\s\S]*?background: #111111 !important/, 'Purchase summary print table headings must use the UNITEE black bar');
