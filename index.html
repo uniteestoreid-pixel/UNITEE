@@ -544,15 +544,47 @@
       <div>
         <p class="eyebrow">UNITEE · PUSAT PROMPT</p>
         <h1>Prompt Kebutuhan</h1>
-        <p class="prompt-page-intro">Kumpulan prompt kerja untuk kebutuhan desain dan produksi. Semua isi hanya dapat dibaca dan disalin, tidak dapat diedit dari halaman ini.</p>
+        <p class="prompt-page-intro">Kumpulan prompt kerja untuk kebutuhan desain dan produksi. Anggota workspace dapat membaca dan menyalin; Admin Workspace dapat menambah serta mengedit prompt.</p>
       </div>
       <div class="prompt-page-tools">
         <span id="promptLibraryCount" class="prompt-library-count">3 PROMPT TERSEDIA</span>
+        <div id="promptAdminTools" class="prompt-admin-tools" hidden>
+          <button id="promptAddBtn" class="btn primary prompt-add-btn" type="button">＋ Tambah Prompt</button>
+          <button id="promptEditToggleBtn" class="btn prompt-edit-toggle-btn" type="button">Edit Prompt</button>
+        </div>
       </div>
     </header>
     <div id="promptStatus" class="prompt-status" role="status" aria-live="polite">Menyiapkan koleksi prompt…</div>
     <div id="promptCards" class="prompt-grid" aria-live="polite"></div>
   </section>
+
+  <dialog id="promptEditorDialog" class="prompt-editor-dialog" aria-labelledby="promptEditorHeading">
+    <form id="promptEditorForm" class="prompt-editor-form">
+      <div class="prompt-editor-heading">
+        <div>
+          <p class="eyebrow">UNITEE · KELOLA PROMPT</p>
+          <h2 id="promptEditorHeading">Tambah Prompt Baru</h2>
+          <p>Isi judul, nama file, dan teks prompt. Perubahan akan tersimpan di workspace aktif.</p>
+        </div>
+        <button id="promptEditorCloseBtn" class="prompt-editor-close" type="button" aria-label="Tutup editor">×</button>
+      </div>
+      <label class="prompt-editor-label" for="promptEditorTitle">Judul Prompt <span>*</span></label>
+      <input id="promptEditorTitle" name="title" maxlength="180" required placeholder="Contoh: Ekstraksi Desain Jersey">
+      <label class="prompt-editor-label" for="promptEditorFilename">Nama File / Keterangan</label>
+      <input id="promptEditorFilename" name="filename" maxlength="240" placeholder="Contoh: EKSTRAKSI JERSEY.txt">
+      <label class="prompt-editor-label" for="promptEditorContent">Isi Prompt <span>*</span></label>
+      <textarea id="promptEditorContent" name="content" rows="14" maxlength="150000" required placeholder="Tulis atau tempel seluruh prompt di sini…"></textarea>
+      <div id="promptEditorError" class="prompt-editor-error" role="alert"></div>
+      <div class="prompt-editor-footer">
+        <span class="prompt-editor-note">Hanya Admin Workspace yang dapat menyimpan perubahan.</span>
+        <div>
+          <button id="promptEditorCancelBtn" class="btn prompt-editor-cancel" type="button">Batal</button>
+          <button id="promptEditorSaveBtn" class="btn primary" type="submit">Tambah Prompt</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
@@ -561,7 +593,7 @@
   <script src="accessories.js" defer></script>
   <script src="delivery.js?v=20261111" defer></script>
   <script src="invoice.js?v=20261216-purchase-summary-totalqty-v3" defer></script>
-  <script src="prompts.js?v=20261222-prompt-library-v3" defer></script>
+  <script src="prompts.js?v=20261226-prompt-admin-inline-v1" defer></script>
   <script src="script.js?v=20261216-spk-validation-v1" defer></script>
   <script src="latar.js?v=2" defer></script>
 </body>
