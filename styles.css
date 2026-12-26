@@ -7260,3 +7260,224 @@ body.prompt-admin-mode { min-height: 100vh; }
     print-color-adjust: exact !important;
   }
 }
+
+
+
+/* UNITEE RED DOMINANT — keep every document page white, use red for major accents. */
+@media screen {
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  /* App header and workspace section bars */
+  .app-header {
+    background: #c8102e !important;
+    border-bottom: 4px solid #111111 !important;
+  }
+  .app-header,
+  .app-header .brand,
+  .app-header .brand b,
+  .app-header .brand small {
+    color: #ffffff !important;
+  }
+  .app-header .brand-mark {
+    background: #ffffff !important;
+    color: #c8102e !important;
+  }
+  .header-actions > .btn,
+  .more-actions > summary {
+    border-color: #ffffff !important;
+    color: #ffffff !important;
+  }
+  .header-actions > .btn.primary {
+    background: #a90d26 !important;
+    border-color: #ffffff !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 0 #73091a !important;
+  }
+  .app .editor .panel > .panel-head,
+  .accessory-card-head,
+  .accessory-section-head,
+  .delivery-card-head,
+  .delivery-section-head,
+  .invoice-card-head,
+  .invoice-preview-toolbar,
+  .invoice-section-head {
+    background: #c8102e !important;
+    border: 0 !important;
+    border-bottom: 3px solid #111111 !important;
+    color: #ffffff !important;
+  }
+  .app .editor .panel > .panel-head :is(h1, h2, h3, p, span, strong, small, div),
+  .accessory-card-head :is(h2, p, span, strong, small),
+  .accessory-section-head :is(h2, p, span, strong, small),
+  .delivery-card-head :is(h2, p, span, strong, small),
+  .delivery-section-head :is(h2, p, span, strong, small),
+  .invoice-card-head :is(h2, p, span, strong, small),
+  .invoice-preview-toolbar :is(h2, p, span, strong, small),
+  .invoice-section-head :is(h2, p, span, strong, small) {
+    color: #ffffff !important;
+  }
+
+  /* SPK Production preview */
+  #spk .section-title {
+    background: #c8102e !important;
+    border: 0 !important;
+    border-left: 4px solid #111111 !important;
+    border-bottom: 2px solid #111111 !important;
+    color: #ffffff !important;
+  }
+  #spk .section-title > span,
+  #spk .section-title h3 {
+    color: #ffffff !important;
+  }
+  #spk .document-header {
+    border-bottom-color: #c8102e !important;
+  }
+  #spk .approval-table .approval-head {
+    background: #c8102e !important;
+    border-bottom: 2px solid #111111 !important;
+    color: #ffffff !important;
+  }
+
+  /* Accessory SPK preview */
+  .accessory-document-section h3 {
+    background: #c8102e !important;
+    border-bottom: 2px solid #111111 !important;
+    color: #ffffff !important;
+  }
+  .accessory-print-table th {
+    background: #c8102e !important;
+    border-color: #111111 !important;
+    color: #ffffff !important;
+  }
+  .accessory-signatures strong {
+    background: #c8102e !important;
+    border-bottom: 2px solid #111111 !important;
+    color: #ffffff !important;
+  }
+
+  /* Delivery note preview */
+  .delivery-print-table th {
+    background: #c8102e !important;
+    border-color: #111111 !important;
+    color: #ffffff !important;
+  }
+  .delivery-signature strong {
+    border-bottom: 2px solid #c8102e !important;
+  }
+
+  /* Purchase summary preview */
+  .purchase-summary-table thead th {
+    background: #c8102e !important;
+    border-color: #111111 !important;
+    border-bottom: 2px solid #111111 !important;
+    color: #ffffff !important;
+  }
+  .purchase-summary-table tfoot .purchase-summary-grand th,
+  .purchase-summary-table tfoot .purchase-summary-grand td {
+    background: #c8102e !important;
+    border-color: #111111 !important;
+    border-top: 2px solid #111111 !important;
+    color: #ffffff !important;
+  }
+}
+
+@media print {
+  /* Never tint the paper. Only document bars and table headings receive red fill. */
+  html,
+  body,
+  body.accessory-mode,
+  body.delivery-mode,
+  body.invoice-mode {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  #spk.spk {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  #spk .section-title {
+    background: #c8102e !important;
+    border: 0 !important;
+    border-left: 1.5mm solid #111111 !important;
+    border-bottom: 1mm solid #111111 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  #spk .section-title > span,
+  #spk .section-title h3 {
+    color: #ffffff !important;
+  }
+  #spk .approval-table .approval-head {
+    background: #c8102e !important;
+    border-bottom: 1mm solid #111111 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.accessory-mode #accessoryPrintDocument {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  body.accessory-mode .accessory-document-section > h3 {
+    background: #c8102e !important;
+    border-bottom: 1mm solid #111111 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body.accessory-mode .accessory-print-table th {
+    background: #c8102e !important;
+    border-color: #111111 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body.accessory-mode .accessory-signatures strong {
+    background: #c8102e !important;
+    border-bottom: 1mm solid #111111 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.delivery-mode #deliveryPrintDocument {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  body.delivery-mode .delivery-print-table th {
+    background: #c8102e !important;
+    border-color: #111111 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.invoice-mode #invoiceDocument.purchase-summary-document,
+  body.invoice-mode .purchase-summary-frame {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  body.invoice-mode .purchase-summary-table thead th {
+    background: #c8102e !important;
+    border-color: #111111 !important;
+    border-bottom: 1mm solid #111111 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body.invoice-mode .purchase-summary-table tfoot .purchase-summary-grand th,
+  body.invoice-mode .purchase-summary-table tfoot .purchase-summary-grand td {
+    background: #c8102e !important;
+    border-color: #111111 !important;
+    border-top: 1mm solid #111111 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
