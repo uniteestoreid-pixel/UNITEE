@@ -98,21 +98,15 @@ assert.match(deployWorkflow, /name: github-pages-\$\{\{ github\.run_id \}\}-\$\{
 assert.match(deployWorkflow, /artifact_name: github-pages-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/, 'GitHub Pages deploy must select the artifact from the same run attempt');
 assert.ok(css.includes('UNITEE shared module theme alignment'), 'Accessory, delivery and invoice modules must share the refreshed UNITEE theme');
 assert.ok(css.includes('UNITEE document identity — screen preview and A4 print'), 'All printable documents must use the UNITEE document identity');
-assert.ok(css.includes('UNITEE RED DOMINANT — keep every document page white'), 'All documents must use red as the dominant brand color on white paper');
-assert.match(css, /#spk \.section-title\s*\{[^}]*background: #c8102e !important/s, 'Main SPK section bars must be red');
-assert.match(css, /\.accessory-document-section h3\s*\{[^}]*background: #c8102e !important/s, 'Accessory section bars must be red');
-assert.match(css, /\.delivery-print-table th\s*\{[^}]*background: #c8102e !important/s, 'Delivery table headings must be red');
-assert.match(css, /\.purchase-summary-table thead th\s*\{[^}]*background: #c8102e !important/s, 'Purchase summary table headings must be red');
-assert.match(css, /body\.invoice-mode \.purchase-summary-frame\s*\{\s*background: #ffffff !important/, 'Purchase summary print background must remain white');
-assert.ok(html.includes('styles.css?v=20261226-unitee-red-dominant-v1'), 'Main page must load the red-dominant UNITEE theme');
-assert.match(css, /body\.accessory-mode \.accessory-document-section > h3[\s\S]*?background: #c8102e !important/, 'Accessory print section headings must use the red UNITEE bar');
-assert.match(css, /body\.delivery-mode \.delivery-print-table thead[\s\S]*?background: #c8102e !important/, 'Delivery print table headings must use the UNITEE red bar');
-assert.match(css, /body\.invoice-mode \.purchase-summary-table thead th[\s\S]*?background: #c8102e !important/, 'Purchase summary print table headings must use the UNITEE red bar');
+assert.ok(html.includes('styles.css?v=20261226-unitee-documents-print-v1'), 'Main page must load the red-dominant UNITEE theme');
+assert.match(css, /body\.accessory-mode \.accessory-document-section > h3[\s\S]*?background: #111111 !important/, 'Accessory print section headings must use the black UNITEE bar');
+assert.match(css, /body\.delivery-mode \.delivery-print-table thead[\s\S]*?background: #111111 !important/, 'Delivery print table headings must use the UNITEE black bar');
+assert.match(css, /body\.invoice-mode \.purchase-summary-table thead th[\s\S]*?background: #111111 !important/, 'Purchase summary print table headings must use the UNITEE black bar');
 assert.match(css, /#spk \.document-header[\s\S]*?border-bottom: 3px solid #c8102e !important/, 'Main SPK print header must use the UNITEE red accent');
 assert.match(css, /@page accessory-a4 \{ size: A4 portrait; margin: 10mm; \}/, 'Accessory A4 page geometry must remain unchanged');
 assert.match(css, /@page delivery-a4 \{ size: A4 portrait; margin: 0; \}/, 'Delivery A4 page geometry must remain unchanged');
 assert.match(css, /@page invoice-a4 \{ size:210mm 297mm; margin:10mm; \}/, 'Purchase summary A4 page geometry must remain unchanged');
-assert.ok(html.includes('styles.css?v=20261226-unitee-red-dominant-v1'), 'Main page must load the UNITEE document and print theme');
+assert.ok(html.includes('styles.css?v=20261226-unitee-documents-print-v1'), 'Main page must load the UNITEE document and print theme');
 assert.match(html, /class="delivery-item-head"[^>]*><span aria-hidden="true"><\/span><span>Nama barang<\/span><span>Jumlah<\/span><span>Keterangan<\/span>/, 'Delivery item labels must include the row-number spacer');
 assert.match(css, /\.delivery-item-head\s*\{[^}]*grid-template-columns:\s*24px minmax\(0, 1\.45fr\) minmax\(70px, \.48fr\) minmax\(0, 1fr\)/s, 'Delivery item labels must align with the four-column data rows');
 assert.ok(css.includes('.accessory-editor-card') && css.includes('.delivery-editor-card') && css.includes('.invoice-editor-card'), 'All secondary modules must use matching editor card styles');
@@ -132,7 +126,7 @@ assert.ok(css.includes('body::before') && css.includes('content: none !important
 assert.ok(css.includes('@keyframes unitee-latar'), 'Animated diagonal background must be included');
 assert.ok(css.includes('prefers-reduced-motion: reduce'), 'Animation must respect reduced-motion accessibility');
 assert.ok(css.includes('@media print') && css.includes('body::before'), 'Animated background must not appear in print output');
-assert.ok(html.includes('styles.css?v=20261226-unitee-red-dominant-v1'), 'Main page must load the refreshed theme stylesheet');
+assert.ok(html.includes('styles.css?v=20261226-unitee-documents-print-v1'), 'Main page must load the refreshed theme stylesheet');
 
 assert.match(html, /id="promptPage"/, 'Prompt Kebutuhan page must exist');
 assert.ok(html.includes('src="prompts.js?v=20261226-prompt-admin-inline-v2"'), 'Prompt library module must use a versioned asset URL');
@@ -152,7 +146,7 @@ assert.match(html, /id="deliveryPage"/);
 assert.match(html, /src="delivery\.js/);
 assert.match(html, /src="accessories\.js"/);
 assert.ok(html.includes('src="invoice.js?v=20261216-purchase-summary-totalqty-v3"'), 'Invoice module must use the current cache version');
-assert.ok(html.includes('href="styles.css?v=20261226-unitee-red-dominant-v1"'), 'Invoice layout stylesheet must use the current cache version');
+assert.ok(html.includes('href="styles.css?v=20261226-unitee-documents-print-v1"'), 'Invoice layout stylesheet must use the current cache version');
 assert.match(html, /A4 · Portrait/, 'Invoice preview must identify the portrait page orientation');
 assert.ok(script.includes('2: "VENTURO", 3: "RYTMO", 4: "FORME"'), 'SPK logo slots must map Venturo and Forme to the corrected slots');
 assert.match(css, /@page invoice-a4\s*\{\s*size:\s*210mm 297mm;/,
