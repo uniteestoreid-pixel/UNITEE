@@ -6644,3 +6644,195 @@ body.prompt-admin-mode { min-height: 100vh; }
     }
   }
 }
+
+
+/* Inline Prompt Library management — Admin Workspace only */
+.prompt-admin-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.prompt-admin-tools[hidden] { display: none !important; }
+.prompt-admin-tools .btn {
+  min-height: 38px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+.prompt-admin-tools .prompt-edit-toggle-btn {
+  border: 2px solid #111111;
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 0 3px 0 #111111;
+}
+.prompt-admin-tools .prompt-add-btn {
+  background: #c8102e;
+  border: 2px solid #c8102e;
+  color: #ffffff;
+  box-shadow: 0 3px 0 #6d0919;
+}
+.prompt-card-actions {
+  display: flex;
+  align-items: flex-start;
+  flex: 0 0 auto;
+  gap: 7px;
+}
+.prompt-edit-card-btn {
+  min-width: 66px;
+  min-height: 36px;
+  border: 2px solid #111111;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #111111;
+  font-size: 10px;
+  font-weight: 850;
+}
+.prompt-edit-card-btn:hover,
+.prompt-admin-tools .prompt-edit-toggle-btn:hover {
+  background: #f2f2f2;
+}
+.prompt-editor-dialog {
+  width: min(760px, calc(100vw - 28px));
+  max-width: 760px;
+  max-height: min(90vh, 900px);
+  padding: 0;
+  overflow: auto;
+  border: 2px solid #111111;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 8px 8px 0 #111111;
+}
+.prompt-editor-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+  backdrop-filter: blur(2px);
+}
+.prompt-editor-form {
+  display: grid;
+  gap: 9px;
+  padding: 22px;
+}
+.prompt-editor-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 0 0 15px;
+  border-bottom: 4px solid #c8102e;
+}
+.prompt-editor-heading .eyebrow {
+  display: block;
+  margin: 0 0 5px;
+  color: #c8102e;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .12em;
+}
+.prompt-editor-heading h2 {
+  margin: 0;
+  color: #111111;
+  font-size: 21px;
+  font-weight: 900;
+}
+.prompt-editor-heading p:last-child {
+  margin: 5px 0 0;
+  color: #687486;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.prompt-editor-close {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border: 2px solid #111111;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #111111;
+  font-size: 21px;
+  cursor: pointer;
+}
+.prompt-editor-label {
+  margin-top: 4px;
+  color: #111111;
+  font-size: 11px;
+  font-weight: 850;
+}
+.prompt-editor-label span { color: #c8102e; }
+.prompt-editor-form input,
+.prompt-editor-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid #bfc5cd;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #111111;
+  font: inherit;
+  font-size: 12px;
+}
+.prompt-editor-form input { min-height: 41px; }
+.prompt-editor-form textarea {
+  min-height: 260px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  line-height: 1.55;
+}
+.prompt-editor-form :is(input, textarea):focus {
+  outline: 0;
+  border-color: #c8102e;
+  box-shadow: 0 0 0 3px rgb(200 16 46 / 16%);
+}
+.prompt-editor-error {
+  min-height: 16px;
+  color: #b42318;
+  font-size: 10px;
+  line-height: 1.4;
+}
+.prompt-editor-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #e3e7ec;
+}
+.prompt-editor-footer > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.prompt-editor-note {
+  color: #8792a0;
+  font-size: 9px;
+}
+.prompt-editor-footer .btn {
+  min-height: 36px;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 850;
+}
+.prompt-editor-footer .prompt-editor-cancel {
+  border: 2px solid #111111;
+  background: #ffffff;
+  color: #111111;
+}
+.prompt-editor-footer .btn.primary {
+  border: 2px solid #c8102e;
+  background: #c8102e;
+  color: #ffffff;
+}
+@media (max-width: 720px) {
+  .prompt-page-tools { width: 100%; justify-content: flex-start; }
+  .prompt-admin-tools { width: 100%; }
+  .prompt-admin-tools .btn { flex: 1 1 130px; }
+  .prompt-card-actions { width: 100%; }
+  .prompt-card-actions .btn { flex: 1; }
+  .prompt-editor-form { padding: 15px; }
+  .prompt-editor-footer { align-items: stretch; }
+  .prompt-editor-footer > div { width: 100%; }
+  .prompt-editor-footer .btn { flex: 1; }
+}
